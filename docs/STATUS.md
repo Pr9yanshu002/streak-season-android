@@ -29,7 +29,8 @@ All merged to `main`. Briefs in `docs/tasks/`, reports in `docs/implementationSe
 
 ## In progress
 
-- 21 Project sync (this file, `CLAUDE.md`, project skills): branch `task-21-project-sync`.
+- 21 Project sync (this file, `CLAUDE.md`, project skills): done on branch
+  `task-21-project-sync`, not merged. Report: `task-21-report.md`.
 - Recap redesign on branch `task-21-recap-redesign` (pushed, not merged): piece 1
   (`dcf96c7`) and the designs (`ffa398f`). No code yet.
 
@@ -68,4 +69,4 @@ Branch `task-21-recap-redesign`. Designs: `docs/design/recap/` (on that branch).
 
 ## Last updated
 
-2026-12-05, on `main` at `b4109db` (Task 20, PR #11).
+2026-12-05, on `task-21-project-sync` (Task 21 parts 1–3, `f52e950`); `main` at `b4109db`.
