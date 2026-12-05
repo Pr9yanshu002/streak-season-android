@@ -26,11 +26,11 @@ All merged to `main`. Briefs in `docs/tasks/`, reports in `docs/implementationSe
   Report: `task-19-report.md`, notes: `task-19-notes.md`.
 - 19b Create-arc review fixes: merged, PR #10. No brief. Report: `task-19b-report.md`.
 - 20 Creation rules into contract (R20, R21): merged, PR #11. Report: `task-20-report.md`.
+- 21 Project sync (`STATUS.md`, `CLAUDE.md`, project skills): merged, PR #13.
+  Report: `task-21-report.md`.
 
 ## In progress
 
-- 21 Project sync (this file, `CLAUDE.md`, project skills): done on branch
-  `task-21-project-sync`, not merged. Report: `task-21-report.md`.
 - Recap redesign on branch `task-21-recap-redesign` (pushed, not merged): piece 1
   (`dcf96c7`) and the designs (`ffa398f`). No code yet.
 
@@ -69,4 +69,4 @@ Branch `task-21-recap-redesign`. Designs: `docs/design/recap/` (on that branch).
 
 ## Last updated
 
-2026-12-05, on `task-21-project-sync` (Task 21 parts 1–3, `f52e950`); `main` at `b4109db`.
+2026-12-05, on `task-21-recap-redesign` after merging `main` at `1c9848d` (PR #13).
