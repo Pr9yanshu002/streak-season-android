@@ -31,8 +31,8 @@ All merged to `main`. Briefs in `docs/tasks/`, reports in `docs/implementationSe
 
 ## In progress
 
-- Recap redesign on branch `task-21-recap-redesign` (pushed, not merged): piece 1
-  (`dcf96c7`) and the designs (`ffa398f`). No code yet.
+- Recap redesign on branch `task-21-recap-redesign` (not merged): pieces 1–2 done,
+  designs added (`ffa398f`). Report: `task-21-recap-redesign-report.md`.
 
 ## Next: recap redesign
 
@@ -42,7 +42,8 @@ Branch `task-21-recap-redesign`. Designs: `docs/design/recap/` (on that branch).
 - [x] 1. R19 additions in `rules.md`: day states over the recap period, best streak
       run, hardest week's first/last dates, season breakdown, failure date and state
       (`dcf96c7`)
-- [ ] 2. `:domain` `Recap` gains those fields, with tests
+- [x] 2. `:domain` `Recap` gains those fields, with tests and recap fixtures
+      (6 review nits open, see the report)
 - [ ] 3. `RecapScreenData` gains `plannedDays`, `strictness`, each milestone's day
       number; null for an unknown arc id instead of crashing
 - [ ] 4. UI state: format helpers, card types, `toUiState()`, tests
@@ -69,4 +70,4 @@ Branch `task-21-recap-redesign`. Designs: `docs/design/recap/` (on that branch).
 
 ## Last updated
 
-2026-12-05, on `task-21-recap-redesign` after merging `main` at `1c9848d` (PR #13).
+2026-12-06, on `task-21-recap-redesign`, recap piece 2 (`main` at `1c9848d`).

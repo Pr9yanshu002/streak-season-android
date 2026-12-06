@@ -40,6 +40,8 @@ class RecapViewModelTest {
                 weekEnd = LocalDate.of(2026, 1, 11),
                 completeDays = 3,
                 countedDays = 4,
+                firstDateInPeriod = LocalDate.of(2026, 1, 5),
+                lastDateInPeriod = LocalDate.of(2026, 1, 11),
             ),
         ).toUiState().cards
 
@@ -67,7 +69,15 @@ class RecapViewModelTest {
     fun `a full completed arc produces every card in order`() {
         val cards = screenData(
             intention = "Get back in the habit.",
-            hardestWeek = HardestWeek("2026-W02", LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 11), 3, 4),
+            hardestWeek = HardestWeek(
+                "2026-W02",
+                LocalDate.of(2026, 1, 5),
+                LocalDate.of(2026, 1, 11),
+                3,
+                4,
+                LocalDate.of(2026, 1, 5),
+                LocalDate.of(2026, 1, 11),
+            ),
             milestones = listOf(
                 RecapMilestone(MilestoneKind.START, LocalDate.of(2026, 1, 1), null),
                 RecapMilestone(MilestoneKind.P50, LocalDate.of(2026, 1, 10), "halfway"),

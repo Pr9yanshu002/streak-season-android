@@ -58,6 +58,14 @@ data class RecapExpectDto(
     // commitment id -> that commitment's expected total. Asserted as a whole
     // set: a commitment the engine returns that the fixture omits fails.
     @SerialName("commitment_totals") val commitmentTotals: Map<String, CommitmentTotalExpectDto>? = null,
+    // R19 additions. day_states and season are required whenever the recap
+    // is not null. best_streak_run and failure: omitted means "assert there
+    // is none", like hardest_week.
+    // date -> state string, for every date in the recap period (whole map).
+    @SerialName("day_states") val dayStates: Map<String, String>? = null,
+    @SerialName("best_streak_run") val bestStreakRun: StreakRunExpectDto? = null,
+    val season: SeasonExpectDto? = null,
+    val failure: FailureExpectDto? = null,
 )
 
 @Serializable
@@ -67,6 +75,31 @@ data class HardestWeekExpectDto(
     @SerialName("week_end") val weekEnd: String,
     @SerialName("complete_days") val completeDays: Int,
     @SerialName("counted_days") val countedDays: Int,
+    // The part of the ISO week inside the recap period (R19).
+    @SerialName("first_date_in_period") val firstDateInPeriod: String,
+    @SerialName("last_date_in_period") val lastDateInPeriod: String,
+)
+
+@Serializable
+data class StreakRunExpectDto(
+    @SerialName("first_date") val firstDate: String,
+    @SerialName("last_date") val lastDate: String,
+    // In date order; empty when the run has no rest days.
+    @SerialName("rest_dates") val restDates: List<String>,
+)
+
+@Serializable
+data class SeasonExpectDto(
+    val complete: Int,
+    val partial: Int,
+    val missed: Int,
+    val rest: Int,
+)
+
+@Serializable
+data class FailureExpectDto(
+    val date: String,
+    val state: String,
 )
 
 // One of three shapes, discriminated by `kind`: "binary" (days_done),

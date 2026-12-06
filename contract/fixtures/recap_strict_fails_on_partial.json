@@ -1,0 +1,69 @@
+{
+  "id": "recap_strict_fails_on_partial",
+  "rules": ["R19", "R9"],
+  "description": "A strict arc fails on a partial day (R9 fails on partial as well as missed); the recap's failure carries that date and the partial state.",
+  "note": "Strict arc Jan 5-18, two required commitments. Now Jan 12, backfill 2 -> sealed through Jan 9. Jan 5, 6 both done (complete); Jan 7 gym only (partial) -> first sealed failure, failed_on_date Jan 7. Jan 8, 9 are logged but after the failure, so not in the recap. Period Jan 5-7: counted 3 = 2 complete + 1 partial + 0 missed, 2/3 = 0.6667. Day 3 reached. Best run Jan 5-6. W02 has 3 counted days in the period (Jan 5-7): 2 of 3, cut off by the failure date. Totals over Jan 5-7: gym 3, read 2.",
+
+  "now": "2026-01-12T09:00:00",
+
+  "arc": {
+    "id": "arc-1",
+    "name": "Strict Partial Arc",
+    "start_date": "2026-01-05",
+    "end_date": "2026-01-18",
+    "status": "active",
+    "strictness": "strict",
+    "rest_tokens_per_week": 0,
+    "backfill_days": 2,
+    "day_boundary_hour": 4
+  },
+
+  "commitments": [
+    {
+      "id": "c-gym",
+      "name": "Gym",
+      "type": "binary",
+      "is_required": true,
+      "schedule_type": "daily",
+      "active_from": "2026-01-05"
+    },
+    {
+      "id": "c-read",
+      "name": "Read",
+      "type": "binary",
+      "is_required": true,
+      "schedule_type": "daily",
+      "active_from": "2026-01-05"
+    }
+  ],
+
+  "days": [
+    { "date": "2026-01-05", "entries": { "c-gym": 1, "c-read": 1 } },
+    { "date": "2026-01-06", "entries": { "c-gym": 1, "c-read": 1 } },
+    { "date": "2026-01-07", "entries": { "c-gym": 1 } },
+    { "date": "2026-01-08", "entries": { "c-gym": 1, "c-read": 1 } },
+    { "date": "2026-01-09", "entries": { "c-gym": 1, "c-read": 1 } }
+  ],
+
+  "expect": {
+    "arc_status": "failed",
+    "failed_on_date": "2026-01-07",
+    "recap": {
+      "status": "failed",
+      "complete_days": 2,
+      "counted_days": 3,
+      "completion_pct": 0.6667,
+      "days_reached": 3,
+      "best_streak": 2,
+      "hardest_week": { "week_key": "2026-W02", "week_start": "2026-01-05", "week_end": "2026-01-11", "complete_days": 2, "counted_days": 3, "first_date_in_period": "2026-01-05", "last_date_in_period": "2026-01-07" },
+      "day_states": { "2026-01-05": "complete", "2026-01-06": "complete", "2026-01-07": "partial" },
+      "best_streak_run": { "first_date": "2026-01-05", "last_date": "2026-01-06", "rest_dates": [] },
+      "season": { "complete": 2, "partial": 1, "missed": 0, "rest": 0 },
+      "failure": { "date": "2026-01-07", "state": "partial" },
+      "commitment_totals": {
+        "c-gym": { "kind": "binary", "days_done": 3 },
+        "c-read": { "kind": "binary", "days_done": 2 }
+      }
+    }
+  }
+}

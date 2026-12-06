@@ -23,9 +23,17 @@ Commit each part separately, message starting `Task NN:`.
   `rules.md`. Never renumber, never reuse a number. Amendments stay under
   their rule's number.
 - **References.** Name the rule (`R19`) in code comments and commit messages.
-- **Fixtures** (`contract/fixtures/`) change only when `resolve()` changes.
-  Write them by hand from the rule text, not from the code's output. Check the
-  fixture key check still covers any new keys.
+- **Fixtures** (`contract/fixtures/`) are the only check shared with iOS.
+  - They change whenever the output of `resolve()` or `recap()` changes: new
+    fields go into the existing fixtures that cover that output, and the
+    harness asserts them.
+  - Every new rule gets at least one fixture.
+  - Write them by hand from the rule text, not from the code's output. Write
+    the arithmetic in the fixture's `note`.
+  - Check `FixtureExpectKeysTest` covers any new (nested) keys, and update
+    `contract/fixtures/README.md`.
+  - Every fixture must pass against the current code. If one doesn't, stop
+    and report; don't change production code to make it pass.
 - **No rule logic left in `:app`.** If `:app` decides a rule outcome (a count,
   a date range, a limit), move it into `:domain` and call it. App-only limits
   that aren't rules must be listed in the task's notes/report.

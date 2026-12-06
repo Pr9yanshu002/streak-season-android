@@ -9,6 +9,7 @@ import dev.priyanshu.arc.domain.model.DayState
 import dev.priyanshu.arc.domain.model.Entry
 import dev.priyanshu.arc.domain.rules.Resolution
 import dev.priyanshu.arc.domain.rules.bestStreak
+import dev.priyanshu.arc.domain.rules.bestStreakDates
 import dev.priyanshu.arc.domain.rules.completionPct
 import dev.priyanshu.arc.domain.rules.countedDates
 import dev.priyanshu.arc.domain.rules.dayNumber
@@ -37,6 +38,12 @@ data class Recap(
     val bestStreak: Int,            // R11 best streak, restricted to the recap period
     val hardestWeek: HardestWeek?,  // null if no week has >= 3 counted days
     val commitmentTotals: List<CommitmentTotal>,  // one per input commitment, input order
+    // R19 additions. The defaults are only so hand-built Recaps in tests keep
+    // compiling; recap() always fills every one.
+    val dayStates: Map<LocalDate, DayState> = emptyMap(),  // every date in the recap period, date order
+    val bestStreakRun: StreakRun? = null,                  // null when bestStreak is 0
+    val season: SeasonBreakdown = SeasonBreakdown(complete = 0, partial = 0, missed = 0, rest = 0),
+    val failure: Failure? = null,                          // failed arcs only
 )
 
 data class HardestWeek(
@@ -45,6 +52,30 @@ data class HardestWeek(
     val weekEnd: LocalDate,         // Sunday of that ISO week — the recap card shows this range
     val completeDays: Int,
     val countedDays: Int,
+    // The part of the week inside the recap period — what the card shows (R19).
+    val firstDateInPeriod: LocalDate,
+    val lastDateInPeriod: LocalDate,
+)
+
+// R19 — the best streak's run: the dates the card prints, and the rest days that kept it going.
+data class StreakRun(
+    val firstDate: LocalDate,
+    val lastDate: LocalDate,
+    val restDates: List<LocalDate>,
+)
+
+// R19 — complete + partial + missed always equals Recap.countedDays; rest is counted separately.
+data class SeasonBreakdown(
+    val complete: Int,
+    val partial: Int,
+    val missed: Int,
+    val rest: Int,
+)
+
+// R19 — the day a strict arc failed, and whether it was missed or partly done (R9 fails on both).
+data class Failure(
+    val date: LocalDate,
+    val state: DayState,
 )
 
 sealed interface CommitmentTotal {
@@ -112,7 +143,9 @@ fun recap(
     // daysReached: totalDays on a completed arc (dayNumber at endDate), or the
     // day the arc reached before failing (dayNumber at failedOnDate).
     val daysReached = dayNumber(arc, periodEnd)
-    val bestStreak = bestStreak(arc, dayStates, periodEnd)
+
+    // R11's walk, keeping the run's dates as well as its length (R19).
+    val run = bestStreakDates(arc, dayStates, periodEnd)
 
     return Recap(
         status = resolution.arcStatus,
@@ -120,9 +153,35 @@ fun recap(
         countedDays = counted.size,
         completionPct = completionPct,
         daysReached = daysReached,
-        bestStreak = bestStreak,
-        hardestWeek = hardestWeek(counted, dayStates),
+        bestStreak = run.size,
+        hardestWeek = hardestWeek(counted, dayStates, arc.startDate, periodEnd),
         commitmentTotals = commitments.map { commitmentTotal(it, periodDates, days) },
+        // Only the recap period: a failed arc's later days are left out, even
+        // though the resolution has states for them.
+        dayStates = periodDates.associateWith { dayStates.getValue(it) },
+        bestStreakRun = if (run.isEmpty()) {
+            null
+        } else {
+            StreakRun(
+                firstDate = run.first(),
+                lastDate = run.last(),
+                restDates = run.filter { dayStates.getValue(it) == DayState.REST },
+            )
+        },
+        // Over R8's counted set, so the three add up to countedDays; rest days
+        // are never in the counted set, so they're counted over the whole period.
+        season = SeasonBreakdown(
+            complete = completeDays,
+            partial = counted.count { dayStates.getValue(it) == DayState.PARTIAL },
+            missed = counted.count { dayStates.getValue(it) == DayState.MISSED },
+            rest = periodDates.count { dayStates.getValue(it) == DayState.REST },
+        ),
+        // For a failed arc the period ends on the failure date, so its state is right there.
+        failure = if (resolution.arcStatus == ArcStatus.FAILED) {
+            Failure(date = periodEnd, state = dayStates.getValue(periodEnd))
+        } else {
+            null
+        },
     )
 }
 
@@ -138,6 +197,8 @@ fun recap(
 private fun hardestWeek(
     countedDates: List<LocalDate>,
     dayStates: Map<LocalDate, DayState>,
+    periodStart: LocalDate,
+    periodEnd: LocalDate,
 ): HardestWeek? {
     val byWeek = countedDates.groupBy { isoWeekKey(it) }
 
@@ -160,12 +221,18 @@ private fun hardestWeek(
             // Monday..Sunday of this ISO week, from any date in it (all share
             // the week). DAY_OF_WEEK is ISO (Mon=1..Sun=7), matching isoWeekKey.
             val anyDate = datesThisWeek.first()
+            val weekStart = anyDate.with(ChronoField.DAY_OF_WEEK, 1)
+            val weekEnd = anyDate.with(ChronoField.DAY_OF_WEEK, 7)
             hardest = HardestWeek(
                 weekKey = weekKey,
-                weekStart = anyDate.with(ChronoField.DAY_OF_WEEK, 1),
-                weekEnd = anyDate.with(ChronoField.DAY_OF_WEEK, 7),
+                weekStart = weekStart,
+                weekEnd = weekEnd,
                 completeDays = weekComplete,
                 countedDays = weekCounted,
+                // Clamp the ISO week to the recap period: an arc starting on a
+                // Wednesday shows "7–11 Jan", not Monday the 5th.
+                firstDateInPeriod = if (weekStart.isBefore(periodStart)) periodStart else weekStart,
+                lastDateInPeriod = if (weekEnd.isAfter(periodEnd)) periodEnd else weekEnd,
             )
         }
     }

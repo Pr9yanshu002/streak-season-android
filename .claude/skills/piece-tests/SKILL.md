@@ -33,7 +33,8 @@ Priyanshu writes the production code for each piece. You write its tests.
 - Pick example data whose numbers can be checked by hand, and write the
   sum in a comment (e.g. "11 counted: 9 + 1 + 1").
 - Test names describe behaviour in plain words.
-- Don't touch fixtures unless the piece changed resolve().
+- Fixtures change whenever the piece changes the output of resolve() or
+  recap(), following the contract-change skill. Otherwise leave them alone.
 
 ## Report
 Give the list of behaviours tested, anything you chose not to test and why,
