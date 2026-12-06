@@ -31,7 +31,7 @@ All merged to `main`. Briefs in `docs/tasks/`, reports in `docs/implementationSe
 
 ## In progress
 
-- Recap redesign on branch `task-21-recap-redesign` (not merged): pieces 1–2 done,
+- Recap redesign on branch `task-21-recap-redesign` (not merged): pieces 1–3 done,
   designs added (`ffa398f`). Report: `task-21-recap-redesign-report.md`.
 
 ## Next: recap redesign
@@ -44,7 +44,7 @@ Branch `task-21-recap-redesign`. Designs: `docs/design/recap/` (on that branch).
       (`dcf96c7`)
 - [x] 2. `:domain` `Recap` gains those fields, with tests and recap fixtures
       (6 review nits open, see the report)
-- [ ] 3. `RecapScreenData` gains `plannedDays`, `strictness`, each milestone's day
+- [x] 3. `RecapScreenData` gains `plannedDays`, `strictness`, each milestone's day
       number; null for an unknown arc id instead of crashing
 - [ ] 4. UI state: format helpers, card types, `toUiState()`, tests
 - [ ] 5. Story frame: pager, segmented bar, ×, tap zones
@@ -65,9 +65,11 @@ Branch `task-21-recap-redesign`. Designs: `docs/design/recap/` (on that branch).
 - Task 20 "still in `:app` and looks like a rule": end ≥ start, boundary hour 0–23,
   backfill ≥ 0 with no upper limit, `begin()` not re-checking R20/R21.
 - Ended/recap reachable only while stored status is `active` (`task-15-report.md`).
+- Today's milestone "Day N" uses `ChronoUnit` in `TodayViewModel`, not the domain
+  `dayNumber` the recap uses (`task-21-recap-redesign-report.md`, piece 3).
 - Task 18 gaps: display sizes the theme lacks, intention at 18/28 not 20/30, long-arc
   season grid on 08, debug 🐞 button overlapping bottom buttons (debug builds only).
 
 ## Last updated
 
-2026-12-06, on `task-21-recap-redesign`, recap piece 2 (`main` at `1c9848d`).
+2026-12-07, on `task-21-recap-redesign`, recap piece 3 (`main` at `1c9848d`).

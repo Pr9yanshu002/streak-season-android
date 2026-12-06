@@ -7,6 +7,7 @@ import dev.priyanshu.arc.domain.model.Commitment
 import dev.priyanshu.arc.domain.model.CommitmentType
 import dev.priyanshu.arc.domain.model.MilestoneKind
 import dev.priyanshu.arc.domain.model.ScheduleType
+import dev.priyanshu.arc.domain.model.Strictness
 import dev.priyanshu.arc.domain.rules.recap.CommitmentTotal
 import dev.priyanshu.arc.domain.rules.recap.HardestWeek
 import dev.priyanshu.arc.domain.rules.recap.Recap
@@ -52,12 +53,12 @@ class RecapViewModelTest {
     @Test
     fun `milestones with only start skip the Milestones card`() {
         val onlyStart = screenData(
-            milestones = listOf(RecapMilestone(MilestoneKind.START, LocalDate.of(2026, 1, 1), reflection = null)),
+            milestones = listOf(RecapMilestone(MilestoneKind.START, LocalDate.of(2026, 1, 1), dayNumber = 1, reflection = null)),
         ).toUiState().cards
         val withP50 = screenData(
             milestones = listOf(
-                RecapMilestone(MilestoneKind.START, LocalDate.of(2026, 1, 1), reflection = null),
-                RecapMilestone(MilestoneKind.P50, LocalDate.of(2026, 1, 10), reflection = "halfway"),
+                RecapMilestone(MilestoneKind.START, LocalDate.of(2026, 1, 1), dayNumber = 1, reflection = null),
+                RecapMilestone(MilestoneKind.P50, LocalDate.of(2026, 1, 10), dayNumber = 10, reflection = "halfway"),
             ),
         ).toUiState().cards
 
@@ -79,8 +80,8 @@ class RecapViewModelTest {
                 LocalDate.of(2026, 1, 11),
             ),
             milestones = listOf(
-                RecapMilestone(MilestoneKind.START, LocalDate.of(2026, 1, 1), null),
-                RecapMilestone(MilestoneKind.P50, LocalDate.of(2026, 1, 10), "halfway"),
+                RecapMilestone(MilestoneKind.START, LocalDate.of(2026, 1, 1), 1, null),
+                RecapMilestone(MilestoneKind.P50, LocalDate.of(2026, 1, 10), 10, "halfway"),
             ),
         ).toUiState().cards
 
@@ -127,6 +128,8 @@ class RecapViewModelTest {
             arcName = "September Reset",
             startDate = LocalDate.of(2026, 1, 1),
             endDate = LocalDate.of(2026, 1, 10),
+            plannedDays = 10,
+            strictness = Strictness.STANDARD,
             intention = intention,
             commitments = listOf(gym),
             milestones = milestones,
