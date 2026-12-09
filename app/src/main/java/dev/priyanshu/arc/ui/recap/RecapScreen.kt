@@ -34,7 +34,10 @@ fun RecapRoute(
     onRunAgain: () -> Unit,
     onStartNew: () -> Unit,
     onBack: () -> Unit,
-    viewModel: RecapViewModel = koinViewModel(),
+    // Keyed by arcId: koinViewModel() alone keeps one RecapViewModel for the
+    // whole process, so a second recap would flash the first one's cards
+    // until load() resets it.
+    viewModel: RecapViewModel = koinViewModel(key = arcId),
     modifier: Modifier = Modifier,
 ) {
     // Re-load whenever the arc id changes; koinViewModel() caches by class, so
@@ -89,125 +92,21 @@ private fun RecapCardView(
     onRunAgain: () -> Unit,
     onStartNew: () -> Unit,
 ) {
-    // No per-page verticalScroll here: inside a VerticalPager it would swallow
-    // the swipe and the pager would never advance. The cards are short; if one
-    // ever needs to scroll, scroll an inner child, not the whole page.
+    // Temporary until pieces 5–6 draw the real cards: shows each card's raw
+    // values so the mapping can be checked on a real arc.
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(32.dp),
+            .padding(24.dp),
         verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        when (card) {
-            is RecapCard.Title -> {
-                Text(card.arcName, style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(8.dp))
-                Text(card.dateRange, style = MaterialTheme.typography.bodyMedium)
-                Spacer(Modifier.height(24.dp))
-                Text(card.headline, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-            }
-
-            is RecapCard.Intention -> {
-                Label("Your intention")
-                Spacer(Modifier.height(12.dp))
-                Text(card.text, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-            }
-
-            is RecapCard.BestStreak -> {
-                Label("Best streak")
-                Spacer(Modifier.height(12.dp))
-                Big("${card.days}")
-                Text(if (card.days == 1) "day" else "days", style = MaterialTheme.typography.titleMedium)
-            }
-
-            is RecapCard.HardestWeek -> {
-                Label("Your toughest week")
-                Spacer(Modifier.height(12.dp))
-                Text(card.dateRange, style = MaterialTheme.typography.headlineSmall)
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    "${card.completeDays} of ${card.countedDays} days",
-                    style = MaterialTheme.typography.titleMedium,
-                )
-            }
-
-            is RecapCard.WhatYouDid -> {
-                Label("What you did")
-                Spacer(Modifier.height(16.dp))
-                card.rows.forEach { row ->
-                    Text(row, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-                    Spacer(Modifier.height(8.dp))
-                }
-            }
-
-            is RecapCard.Milestones -> {
-                Label("Milestones")
-                Spacer(Modifier.height(16.dp))
-                card.rows.forEach { row ->
-                    Text(
-                        "${row.label} — ${row.date}",
-                        style = MaterialTheme.typography.titleMedium,
-                        textAlign = TextAlign.Center,
-                    )
-                    row.reflection?.let {
-                        Text("“$it”", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-                    }
-                    Spacer(Modifier.height(12.dp))
-                }
-            }
-
-            is RecapCard.Completion -> {
-                Label("Completion")
-                Spacer(Modifier.height(12.dp))
-                Big("${card.percent}%")
-            }
-
-            RecapCard.WhatNext -> {
-                Text("What next?", style = MaterialTheme.typography.headlineSmall)
-                Spacer(Modifier.height(24.dp))
-                Button(onClick = onRunAgain, modifier = Modifier.fillMaxWidth()) { Text("Run it again") }
-                Spacer(Modifier.height(12.dp))
-                OutlinedButton(onClick = onStartNew, modifier = Modifier.fillMaxWidth()) { Text("Start something new") }
-            }
+        Text(card::class.simpleName.orEmpty(), style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(8.dp))
+        Text(card.toString(), style = MaterialTheme.typography.bodySmall)
+        if (card is RecapCard.WhatNext) {
+            Spacer(Modifier.height(24.dp))
+            Button(onClick = onRunAgain, modifier = Modifier.fillMaxWidth()) { Text("Run it again") }
+            OutlinedButton(onClick = onStartNew, modifier = Modifier.fillMaxWidth()) { Text("Start something new") }
         }
-    }
-}
-
-@Composable
-private fun Label(text: String) {
-    Text(text.uppercase(), style = MaterialTheme.typography.labelMedium)
-}
-
-@Composable
-private fun Big(text: String) {
-    Text(text, style = MaterialTheme.typography.displayMedium)
-}
-
-@Preview(showBackground = true, name = "Recap — title")
-@Composable
-private fun RecapTitlePreview() {
-    StreakTheme {
-        RecapScreen(
-            state = RecapUiState.Loaded(
-                listOf(
-                    RecapCard.Title("September Reset", "1 Sep 2026 – 10 Oct 2026", "You showed up 34 of 40 days."),
-                ),
-            ),
-            onRunAgain = {},
-            onStartNew = {},
-        )
-    }
-}
-
-@Preview(showBackground = true, name = "Recap — what next")
-@Composable
-private fun RecapWhatNextPreview() {
-    StreakTheme {
-        RecapScreen(
-            state = RecapUiState.Loaded(listOf(RecapCard.WhatNext)),
-            onRunAgain = {},
-            onStartNew = {},
-        )
     }
 }

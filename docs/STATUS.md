@@ -31,7 +31,7 @@ All merged to `main`. Briefs in `docs/tasks/`, reports in `docs/implementationSe
 
 ## In progress
 
-- Recap redesign on branch `task-21-recap-redesign` (not merged): pieces 1–3 done,
+- Recap redesign on branch `task-21-recap-redesign` (not merged): pieces 1–4 done,
   designs added (`ffa398f`). Report: `task-21-recap-redesign-report.md`.
 
 ## Next: recap redesign
@@ -46,7 +46,8 @@ Branch `task-21-recap-redesign`. Designs: `docs/design/recap/` (on that branch).
       (6 review nits open, see the report)
 - [x] 3. `RecapScreenData` gains `plannedDays`, `strictness`, each milestone's day
       number; null for an unknown arc id instead of crashing
-- [ ] 4. UI state: format helpers, card types, `toUiState()`, tests
+- [x] 4. UI state: format helpers, card types, `toUiState()`, tests
+      (review: 2 copy mismatches, 2 questions, nits open; see the report)
 - [ ] 5. Story frame: pager, segmented bar, ×, tap zones
 - [ ] 6. Card composables, light and dark previews
 - [ ] 7. Walk-through, review, report, PR
@@ -72,4 +73,4 @@ Branch `task-21-recap-redesign`. Designs: `docs/design/recap/` (on that branch).
 
 ## Last updated
 
-2026-12-07, on `task-21-recap-redesign`, recap piece 3 (`main` at `1c9848d`).
+2026-12-09, on `task-21-recap-redesign`, recap piece 4 (`main` at `1c9848d`).

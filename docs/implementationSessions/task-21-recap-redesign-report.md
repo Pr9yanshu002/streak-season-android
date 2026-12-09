@@ -3,12 +3,14 @@
 Branch `task-21-recap-redesign`. (Task 21's other report, `task-21-report.md`,
 is the project sync, which shares the number.) There is no brief in
 `docs/tasks/`; the plan is the 7 pieces in `docs/STATUS.md`. Designs are in
-`docs/design/recap/` (`ffa398f`). PR not open yet: pieces 4–7 are still to come.
+`docs/design/recap/` (`ffa398f`). PR not open yet: pieces 5–7 are still to come.
 
 - Piece 1, R19 additions to `rules.md`: `dcf96c7` (Priyanshu).
 - Piece 2, `:domain` `Recap` gains the new fields: `921091e`.
 - Piece 3, `RecapScreenData` gains planned days, strictness, milestone day
-  numbers, and null for an unknown arc: committed with its section below.
+  numbers, and null for an unknown arc: `36edc75`.
+- Piece 4, UI state (format helpers, card types, `toUiState()`): committed
+  with its section below.
 
 ## Piece 2 — `Recap` gains the R19 fields
 
@@ -135,3 +137,84 @@ What changed (`app/.../data/ArcRepository.kt`, R2, R12, R19):
   and `RecapScreenData` gains `plannedDays = 10` and `strictness = STANDARD`.
 
 Not checked on the emulator by Claude (no UI change in this piece).
+
+## Piece 4 — UI state: format helpers, card types, `toUiState()`
+
+Who wrote what:
+- **Priyanshu** wrote the production code: `RecapFormat.kt` (4a),
+  `RecapUiState.kt`, `RecapViewModel.kt` and the temporary card view in
+  `RecapScreen.kt` (4b).
+- **Claude** wrote the tests: `RecapFormatTest` (4a) and a new
+  `RecapViewModelTest` (4b), and removed the `amountText` tests once
+  `amountText` gave way to the shared `formatAmount`.
+
+What changed (R2, R8, R9, R11, R12, R19):
+- `ui/recap/RecapFormat.kt` (new): `plural`, `dateRange` ("22–28 Dec",
+  "1 Dec – 28 Feb", "22 Dec"), `longDate` ("14 January"), `dayName`,
+  `durationText` ("41 h 20 min"), `longSchedule` ("Every day", "Weekdays",
+  "Weekends", "Mondays, Wednesdays and Fridays"), `joinWithAnd`. Formatters
+  are made inside each call, so they read the device locale at call time.
+  Amounts use the existing `formatAmount` in `ui/components`.
+- `ui/recap/RecapUiState.kt`: the old cards are replaced by one per design:
+  `ShowedUp` (01), `Intention` (02), `LongestStreak` (03), `ToughestWeek` (04),
+  `WhatYouDid` (05), `AlongTheWay` (06), `WholeSeason` (07), `WhatNext`
+  (08/10), `MadeItTo` (09). Display-ready values, kept separate so each card
+  can lay them out its own way. Parts: `StripDay`, `TotalRow`, `MilestoneRow`.
+- `ui/recap/RecapViewModel.kt`: `toUiState()` builds the cards in design
+  order. A failed arc opens with `MadeItTo` instead of `ShowedUp`. Skips:
+  a blank intention, no best streak run, no hardest week, and no milestone
+  besides START. The streak strip is the run plus the day either side. The
+  toughest week runs Monday to Sunday, with null outside the recap period,
+  and gets a rest note only when rest days explain the whole gap. The season
+  grid runs from the Monday of the first week to the Sunday of the last. No
+  recap number is computed here: all come from `recap()` (R19) or the
+  repository.
+- `ui/recap/RecapScreen.kt`: the view model is keyed by arc id
+  (`koinViewModel(key = arcId)`), so a second recap doesn't flash the first
+  one's cards. The card view is temporary until pieces 5–6: it prints each
+  card's raw values. The old cards' previews are gone with the old cards.
+  The pager is still the old `VerticalPager`; piece 5 makes it horizontal.
+
+### Not fixed / Open items (piece 4 review)
+
+1. (copy) `RecapViewModel.kt:114`: the longest streak's range uses short
+   months ("14 Jan – 5 Feb"); design 03 shows "14 January – 5 February".
+2. (copy) `RecapViewModel.kt:168`: the duration target reads "30 min or more
+   on 74 days"; design 05 says "30 minutes or more".
+3. (gap) `RecapScreen.kt:95`: the temporary card view shows `toString()` and
+   there are no previews. The branch can't merge before piece 6 replaces it.
+4. (question) The recap can have 4 cards (nothing optional), but
+   `docs/tasks/21-project-sync.md` says the segmented bar has 5–8. One of the
+   two needs correcting before piece 5 sizes the bar.
+5. (question, for piece 6) Design 09 reads "18 of 19 days complete". `MadeItTo`
+   carries both `countedDays` and `dayReached`; with a rest day in a strict
+   arc they differ. Decide which one the card divides by.
+6. (nit) `RecapScreen.kt:43`: the comment says `koinViewModel()` caches by
+   class; it's now keyed by arc id.
+7. (nit) `RecapScreen.kt:40`: every recap opened keeps its own view model
+   until the activity finishes. Harmless at this size.
+8. (nit) `RecapViewModel.kt:204`: the season grid's last date is
+   `dayStates.keys.lastOrNull()`, which relies on map order (same as piece 2's
+   item 6). `recap.failure?.date ?: endDate` says it directly.
+9. (nit) Unused imports: `DateTimeFormatter` in `RecapViewModel.kt`; `Preview`,
+   `StreakTheme` and others in `RecapScreen.kt`.
+
+### Tests
+
+- `./gradlew :app:testDebugUnitTest`: 184 / 184 (122 before: the 4 old
+  `RecapViewModelTest` tests removed, 47 + 19 new).
+- `./gradlew :domain:test`: not re-run; `:domain` is unchanged since piece 2.
+- `RecapFormatTest` (19, plain JUnit with the locale pinned to UK): plurals,
+  the four date range forms, long date, day name, durations (minutes only,
+  whole hours, both, past a day, rounding), schedules (every day, weekdays,
+  weekends, other days in week order, weekdays plus Saturday), `joinWithAnd`.
+- `RecapViewModelTest` (47, Robolectric because `toUiState()` calls
+  `spellOut`, which uses `android.icu`): card order for completed and failed
+  arcs, each skip rule, the four-card minimum, and every card's values,
+  including the streak strip at both ends of the arc, the rest note (one, two,
+  or explaining only part of the gap, and in a week cut by the arc start),
+  every kind of total row, milestone order and titles, and the season grid's
+  padding and failure cut-off.
+
+Not checked on the emulator by Claude. The screen shows raw card values for
+now; Priyanshu can open a recap from the debug menu to check them on a real arc.
