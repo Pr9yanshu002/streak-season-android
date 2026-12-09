@@ -9,7 +9,10 @@ import dev.priyanshu.arc.domain.fixtures.parseDayState
 import dev.priyanshu.arc.domain.fixtures.parseMilestoneKind
 import dev.priyanshu.arc.domain.fixtures.toDomain
 import dev.priyanshu.arc.domain.rules.recap.CommitmentTotal
+import dev.priyanshu.arc.domain.rules.recap.Failure
 import dev.priyanshu.arc.domain.rules.recap.HardestWeek
+import dev.priyanshu.arc.domain.rules.recap.SeasonBreakdown
+import dev.priyanshu.arc.domain.rules.recap.StreakRun
 import dev.priyanshu.arc.domain.rules.recap.recap
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -150,9 +153,39 @@ class RulesEngineFixtureTest {
                     weekEnd = LocalDate.parse(it.weekEnd),
                     completeDays = it.completeDays,
                     countedDays = it.countedDays,
+                    firstDateInPeriod = LocalDate.parse(it.firstDateInPeriod),
+                    lastDateInPeriod = LocalDate.parse(it.lastDateInPeriod),
                 )
             }
             assertEquals(expectedHardest, recap.hardestWeek, "[${fixture.id}] recap.hardest_week")
+
+            // R19 additions. day_states and season are required on every
+            // non-null recap; best_streak_run and failure omitted mean "none".
+            val expectedRecapStates = requireNotNull(recapExpect.dayStates) {
+                "[${fixture.id}] recap.day_states is required when the recap is not null"
+            }.entries.associate { (date, state) -> LocalDate.parse(date) to parseDayState(state) }
+            assertEquals(expectedRecapStates, recap.dayStates, "[${fixture.id}] recap.day_states")
+            // The map must also be in date order (R19: "in date order").
+            assertEquals(recap.dayStates.keys.sorted(), recap.dayStates.keys.toList(), "[${fixture.id}] recap.day_states order")
+
+            val expectedRun = recapExpect.bestStreakRun?.let {
+                StreakRun(
+                    firstDate = LocalDate.parse(it.firstDate),
+                    lastDate = LocalDate.parse(it.lastDate),
+                    restDates = it.restDates.map(LocalDate::parse),
+                )
+            }
+            assertEquals(expectedRun, recap.bestStreakRun, "[${fixture.id}] recap.best_streak_run")
+
+            val expectedSeason = requireNotNull(recapExpect.season) {
+                "[${fixture.id}] recap.season is required when the recap is not null"
+            }.let { SeasonBreakdown(complete = it.complete, partial = it.partial, missed = it.missed, rest = it.rest) }
+            assertEquals(expectedSeason, recap.season, "[${fixture.id}] recap.season")
+
+            val expectedFailure = recapExpect.failure?.let {
+                Failure(date = LocalDate.parse(it.date), state = parseDayState(it.state))
+            }
+            assertEquals(expectedFailure, recap.failure, "[${fixture.id}] recap.failure")
 
             val expectedTotals = recapExpect.commitmentTotals!!.entries.associate { (id, dto) ->
                 id to dto.toCommitmentTotal(id)

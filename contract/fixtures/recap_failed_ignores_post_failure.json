@@ -48,7 +48,11 @@
       "completion_pct": 0.6667,
       "days_reached": 3,
       "best_streak": 2,
-      "hardest_week": { "week_key": "2026-W01", "week_start": "2025-12-29", "week_end": "2026-01-04", "complete_days": 2, "counted_days": 3 },
+      "hardest_week": { "week_key": "2026-W01", "week_start": "2025-12-29", "week_end": "2026-01-04", "complete_days": 2, "counted_days": 3, "first_date_in_period": "2026-01-01", "last_date_in_period": "2026-01-03" },
+      "day_states": { "2026-01-01": "complete", "2026-01-02": "complete", "2026-01-03": "missed" },
+      "best_streak_run": { "first_date": "2026-01-01", "last_date": "2026-01-02", "rest_dates": [] },
+      "season": { "complete": 2, "partial": 0, "missed": 1, "rest": 0 },
+      "failure": { "date": "2026-01-03", "state": "missed" },
       "commitment_totals": {
         "c-gym": { "kind": "binary", "days_done": 2 }
       }

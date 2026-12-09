@@ -101,6 +101,8 @@ The engine is a synchronous function over in-memory lists.
 - **Claude Code runs:** task briefs (`docs/tasks/`) that touch infrastructure,
   rules or many files; context snapshots for the chat; reviews; reports in
   `docs/implementationSessions/`.
+- **Claude Code writes the tests** for pieces Priyanshu writes (`piece-tests`
+  skill), and never changes the code under test.
 - **Claude writes, Priyanshu reads:** Gradle config, Room DAOs and entities,
   mappers, DI setup, test harness.
 - **Claude writes freely:** fixtures, and the Postgres translation later.
@@ -111,6 +113,7 @@ The engine is a synchronous function over in-memory lists.
 - `task-report`: at the end of a task or piece; writes the report, updates `STATUS.md`.
 - `context-snapshot`: when Priyanshu asks for context on a screen or feature for the chat.
 - `review`: when asked to review a change or a branch.
+- `piece-tests`: after Priyanshu finishes a piece; writes its tests, never the code.
 
 ## Git workflow
 

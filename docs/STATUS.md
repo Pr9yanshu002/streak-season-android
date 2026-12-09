@@ -26,13 +26,13 @@ All merged to `main`. Briefs in `docs/tasks/`, reports in `docs/implementationSe
   Report: `task-19-report.md`, notes: `task-19-notes.md`.
 - 19b Create-arc review fixes: merged, PR #10. No brief. Report: `task-19b-report.md`.
 - 20 Creation rules into contract (R20, R21): merged, PR #11. Report: `task-20-report.md`.
+- 21 Project sync (`STATUS.md`, `CLAUDE.md`, project skills): merged, PR #13.
+  Report: `task-21-report.md`.
 
 ## In progress
 
-- 21 Project sync (this file, `CLAUDE.md`, project skills): done on branch
-  `task-21-project-sync`, not merged. Report: `task-21-report.md`.
-- Recap redesign on branch `task-21-recap-redesign` (pushed, not merged): piece 1
-  (`dcf96c7`) and the designs (`ffa398f`). No code yet.
+- Recap redesign on branch `task-21-recap-redesign` (not merged): pieces 1–5 done,
+  designs added (`ffa398f`). Report: `task-21-recap-redesign-report.md`.
 
 ## Next: recap redesign
 
@@ -42,11 +42,15 @@ Branch `task-21-recap-redesign`. Designs: `docs/design/recap/` (on that branch).
 - [x] 1. R19 additions in `rules.md`: day states over the recap period, best streak
       run, hardest week's first/last dates, season breakdown, failure date and state
       (`dcf96c7`)
-- [ ] 2. `:domain` `Recap` gains those fields, with tests
-- [ ] 3. `RecapScreenData` gains `plannedDays`, `strictness`, each milestone's day
+- [x] 2. `:domain` `Recap` gains those fields, with tests and recap fixtures
+      (6 review nits open, see the report)
+- [x] 3. `RecapScreenData` gains `plannedDays`, `strictness`, each milestone's day
       number; null for an unknown arc id instead of crashing
-- [ ] 4. UI state: format helpers, card types, `toUiState()`, tests
-- [ ] 5. Story frame: pager, segmented bar, ×, tap zones
+- [x] 4. UI state: format helpers, card types, `toUiState()`, tests
+      (review: 2 copy mismatches, 2 questions, nits open; see the report)
+- [x] 5. Story frame: pager, segmented bar, ×, tap zones. The recap has 4–8
+      cards (4 always shown), so 4–8 segments, not 5–8
+      (review items fixed; RTL tap zones left as is)
 - [ ] 6. Card composables, light and dark previews
 - [ ] 7. Walk-through, review, report, PR
 
@@ -64,9 +68,11 @@ Branch `task-21-recap-redesign`. Designs: `docs/design/recap/` (on that branch).
 - Task 20 "still in `:app` and looks like a rule": end ≥ start, boundary hour 0–23,
   backfill ≥ 0 with no upper limit, `begin()` not re-checking R20/R21.
 - Ended/recap reachable only while stored status is `active` (`task-15-report.md`).
+- Today's milestone "Day N" uses `ChronoUnit` in `TodayViewModel`, not the domain
+  `dayNumber` the recap uses (`task-21-recap-redesign-report.md`, piece 3).
 - Task 18 gaps: display sizes the theme lacks, intention at 18/28 not 20/30, long-arc
   season grid on 08, debug 🐞 button overlapping bottom buttons (debug builds only).
 
 ## Last updated
 
-2026-12-05, on `task-21-project-sync` (Task 21 parts 1–3, `f52e950`); `main` at `b4109db`.
+2026-12-09, on `task-21-recap-redesign`, recap piece 5 (`main` at `1c9848d`).
