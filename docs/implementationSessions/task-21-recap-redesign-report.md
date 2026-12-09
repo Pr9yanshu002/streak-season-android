@@ -3,13 +3,14 @@
 Branch `task-21-recap-redesign`. (Task 21's other report, `task-21-report.md`,
 is the project sync, which shares the number.) There is no brief in
 `docs/tasks/`; the plan is the 7 pieces in `docs/STATUS.md`. Designs are in
-`docs/design/recap/` (`ffa398f`). PR not open yet: pieces 5–7 are still to come.
+`docs/design/recap/` (`ffa398f`). PR not open yet: pieces 6–7 are still to come.
 
 - Piece 1, R19 additions to `rules.md`: `dcf96c7` (Priyanshu).
 - Piece 2, `:domain` `Recap` gains the new fields: `921091e`.
 - Piece 3, `RecapScreenData` gains planned days, strictness, milestone day
   numbers, and null for an unknown arc: `36edc75`.
-- Piece 4, UI state (format helpers, card types, `toUiState()`): committed
+- Piece 4, UI state (format helpers, card types, `toUiState()`): `40a7947`.
+- Piece 5, story frame (pager, segmented bar, ×, tap zones): committed
   with its section below.
 
 ## Piece 2 — `Recap` gains the R19 fields
@@ -183,9 +184,9 @@ What changed (R2, R8, R9, R11, R12, R19):
    on 74 days"; design 05 says "30 minutes or more".
 3. (gap) `RecapScreen.kt:95`: the temporary card view shows `toString()` and
    there are no previews. The branch can't merge before piece 6 replaces it.
-4. (question) The recap can have 4 cards (nothing optional), but
-   `docs/tasks/21-project-sync.md` says the segmented bar has 5–8. One of the
-   two needs correcting before piece 5 sizes the bar.
+4. (settled in piece 5) The recap has 4–8 cards, not 5–8: ShowedUp or
+   MadeItTo, WhatYouDid, WholeSeason and WhatNext always show; the other four
+   can be skipped. The bar has one segment per card, so 4–8 segments.
 5. (question, for piece 6) Design 09 reads "18 of 19 days complete". `MadeItTo`
    carries both `countedDays` and `dayReached`; with a rest day in a strict
    arc they differ. Decide which one the card divides by.
@@ -218,3 +219,84 @@ What changed (R2, R8, R9, R11, R12, R19):
 
 Not checked on the emulator by Claude. The screen shows raw card values for
 now; Priyanshu can open a recap from the debug menu to check them on a real arc.
+
+## Piece 5 — Story frame: pager, segmented bar, ×, tap zones
+
+Who wrote what:
+- **Priyanshu** wrote the production code in `RecapScreen.kt`, including
+  `tapTarget()`, pulled out of the gesture code so it can be unit-tested
+  (Option A, his choice over Compose UI tests).
+- **Claude** wrote `TapTargetTest` and, when asked, removed leftovers from the
+  first draft: a stray `java.nio.file.Files.size` import, unused imports
+  (`VerticalPager`, `Preview`, `StreakTheme`), and a `foundation-layout 1.13.1`
+  dependency pinned outside the Compose BOM (`app/build.gradle.kts` and
+  `libs.versions.toml` are back to `main`). After the review, Claude added
+  the frame preview (item 4), fixed two stale comments (item 8), and, when
+  asked, finished items 5 and 6. Priyanshu fixed items 1 and 2.
+
+What changed (`app/.../ui/recap/RecapScreen.kt`, no rule changes):
+- `HorizontalPager` replaces the old `VerticalPager`: cards move sideways, by
+  swipe or by tap.
+- Tap zones: the left third of a card goes back, anywhere else goes forward,
+  and nothing happens past either end (`tapTarget`). Buttons inside a card
+  keep their own taps.
+- A segmented bar above the pager, one segment per card, this card and every
+  earlier one filled. It reads "Card N of M" to TalkBack.
+- A × button (`ic_close`, "Close recap") calls `onClose`, which `RecapRoute`
+  wires to `onBack`, the same as the system back.
+- Colours follow the card: 01 (`ShowedUp`) is evergreen with on-evergreen
+  content; every other card is frost with ink. The bar and × take the shown
+  card's colours. Read from `MaterialTheme.colorScheme` (`primary`,
+  `onPrimary`, `background`, `onBackground`, `outlineVariant`), as
+  `TodayScreen` does.
+- Cards still show their raw values until piece 6.
+
+### Not fixed / Open items (piece 5 review)
+
+1. (bug, fixed by Priyanshu) The status bar gap was added twice: `MainActivity`
+   passed the Scaffold's `innerPadding` (which includes the status bar) to
+   `RecapRoute`, and `RecapScreen` added `statusBarsPadding()` again. The bar
+   sat a status bar's height too low, and a frost strip showed above the
+   green card 01. Now `MainActivity` doesn't pass `innerPadding`, so the recap
+   draws edge to edge with its own `statusBarsPadding()`, and each card adds
+   `navigationBarsPadding()` for the bottom.
+2. (gap, fixed by Priyanshu) The status bar icons follow the shown card's
+   content colour (light icons on card 01's evergreen in the light theme),
+   through `WindowCompat`'s insets controller in a `DisposableEffect`, and the
+   previous setting comes back when the card changes or the recap closes.
+   Skipped in previews (`view.isInEditMode`).
+3. (settled) The recap has 4–8 cards (4 always shown), so the bar has 4–8
+   segments. The plan's "5–8" was wrong; no code change.
+4. (fixed, Claude) `RecapScreenPreview`, `@PreviewLightDark`: ShowedUp, then
+   Intention and ToughestWeek. A static preview shows the green card; the
+   frost cards show in interactive mode.
+5. (nit, fixed by Claude when asked) The tap gesture is keyed
+   `pointerInput(page, cards.size)`, since it reads the card count.
+6. (nit, fixed) The cards' top padding was a hand-written 60.dp. Priyanshu
+   added `BarTopPadding` (16.dp) and `CloseButtonSize` (44.dp) and used their
+   sum for the cards; Claude, when asked, made the bar row's top padding and
+   the × button's size use the same two values, so all three move together.
+7. (nit, left as is by Priyanshu's choice) Tap zones are left/right by screen position, so they don't flip in a
+   right-to-left language. The app is English-only for now.
+8. (fixed, Claude) Stale comments: the `LaunchedEffect` comment in
+   `RecapRoute` no longer says `koinViewModel()` caches by class (also
+   settles piece 4's item 6), and the temporary card view now says "until
+   piece 6".
+
+### Tests
+
+- `./gradlew :app:testDebugUnitTest`: 191 / 191 (184 before, 7 new).
+- `./gradlew :domain:test`: not re-run; `:domain` is unchanged since piece 2.
+- `TapTargetTest` (7, plain JUnit, 300-wide card so the line is at 100): the
+  left third goes back (x = 0 and 99.9), exactly 100 goes forward, the right
+  side goes forward (150 and the edge, 300), nothing before the first card or
+  after the last, the first card still goes forward and the last still goes
+  back, and a one-card recap goes nowhere.
+- Not tested: the gesture wiring, the bar and the ×. These need Compose UI
+  tests, which aren't set up for unit tests.
+
+Not checked on the emulator by Claude. Priyanshu should check: swipe and tap
+both ways, the bar's fill, × and system back both return to Today, the bar
+sitting just below the status bar with card 01's green behind it (item 1),
+the status bar icons switching between card 01 and the others in light and
+dark (item 2), and nothing hidden under the navigation bar.

@@ -31,7 +31,7 @@ All merged to `main`. Briefs in `docs/tasks/`, reports in `docs/implementationSe
 
 ## In progress
 
-- Recap redesign on branch `task-21-recap-redesign` (not merged): pieces 1–4 done,
+- Recap redesign on branch `task-21-recap-redesign` (not merged): pieces 1–5 done,
   designs added (`ffa398f`). Report: `task-21-recap-redesign-report.md`.
 
 ## Next: recap redesign
@@ -48,7 +48,9 @@ Branch `task-21-recap-redesign`. Designs: `docs/design/recap/` (on that branch).
       number; null for an unknown arc id instead of crashing
 - [x] 4. UI state: format helpers, card types, `toUiState()`, tests
       (review: 2 copy mismatches, 2 questions, nits open; see the report)
-- [ ] 5. Story frame: pager, segmented bar, ×, tap zones
+- [x] 5. Story frame: pager, segmented bar, ×, tap zones. The recap has 4–8
+      cards (4 always shown), so 4–8 segments, not 5–8
+      (review items fixed; RTL tap zones left as is)
 - [ ] 6. Card composables, light and dark previews
 - [ ] 7. Walk-through, review, report, PR
 
@@ -73,4 +75,4 @@ Branch `task-21-recap-redesign`. Designs: `docs/design/recap/` (on that branch).
 
 ## Last updated
 
-2026-12-09, on `task-21-recap-redesign`, recap piece 4 (`main` at `1c9848d`).
+2026-12-09, on `task-21-recap-redesign`, recap piece 5 (`main` at `1c9848d`).
