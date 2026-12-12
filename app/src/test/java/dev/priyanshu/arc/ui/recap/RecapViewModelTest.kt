@@ -170,9 +170,49 @@ class RecapViewModelTest {
                 countedDays = 5,
                 failureDate = "9 January",
                 failureWasMissed = true,
+                days = listOf(COMPLETE, COMPLETE, COMPLETE, COMPLETE, MISSED) + List(9) { null }, // 5 + 9 = 14
+                daysDescription = "Days 1 to 4 complete, day 5 missed, days 6 to 14 never reached.",
             ),
             failedBaseline().card<RecapCard.MadeItTo>(),
         )
+    }
+
+    @Test
+    fun `Made it to has one entry per planned day, with nulls after the failure`() {
+        val card = failedBaseline().card<RecapCard.MadeItTo>()
+
+        // 14 planned: 5 reached (the failure is the 5th) + 9 never reached.
+        assertEquals(14, card.days.size)
+        assertEquals(listOf(COMPLETE, COMPLETE, COMPLETE, COMPLETE, MISSED), card.days.take(5))
+        assertEquals(List(9) { null }, card.days.drop(5))
+    }
+
+    @Test
+    fun `a failure on the last planned day leaves no nulls`() {
+        // 5–17 Jan complete (13 days), 18 Jan missed: 13 + 1 = 14 planned.
+        val data = failedBaseline().withRecap {
+            copy(
+                daysReached = 14,
+                dayStates = states(day(5), day(17)) + (day(18) to MISSED),
+                failure = Failure(day(18), MISSED),
+            )
+        }
+        val card = data.card<RecapCard.MadeItTo>()
+
+        assertEquals(List(13) { COMPLETE } + MISSED, card.days)
+        assertEquals("Days 1 to 13 complete, day 14 missed.", card.daysDescription)
+    }
+
+    @Test
+    fun `a failure on day one leaves every later day null`() {
+        val data = failedBaseline().withRecap {
+            copy(daysReached = 1, dayStates = mapOf(day(5) to MISSED), failure = Failure(day(5), MISSED))
+        }
+        val card = data.card<RecapCard.MadeItTo>()
+
+        // 1 reached + 13 never reached = 14 planned.
+        assertEquals(listOf(MISSED) + List(13) { null }, card.days)
+        assertEquals("Day 1 missed, days 2 to 14 never reached.", card.daysDescription)
     }
 
     @Test

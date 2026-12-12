@@ -73,6 +73,10 @@ private fun RecapScreenData.showedUp() = RecapCard.ShowedUp(
 
 private fun RecapScreenData.madeItTo(): RecapCard.MadeItTo {
     val failure = requireNotNull(recap.failure) { "a failed recap always carries its failure (R19)" }
+    // The recap period is day 1 to the failure, in order (piece 2); every
+    // planned day after that was never reached.
+    val reached = recap.dayStates.values.toList()
+    val days = reached + List((plannedDays - reached.size).coerceAtLeast(0)) { null }
     return RecapCard.MadeItTo(
         arcName = arcName,
         strictness = when (strictness) {
@@ -87,6 +91,8 @@ private fun RecapScreenData.madeItTo(): RecapCard.MadeItTo {
         countedDays = recap.countedDays,
         failureDate = longDate(failure.date),
         failureWasMissed = failure.state == DayState.MISSED,
+        days = days,
+        daysDescription = daysDescription(days)
     )
 }
 

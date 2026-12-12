@@ -39,6 +39,8 @@ sealed interface RecapCard {
         val countedDays: Int,
         val failureDate: String,        // "24 January"
         val failureWasMissed: Boolean,  // false = a partly done day (R9 fails on both)
+        val days: List<DayState?>,      // every planned day in order; null = never reached
+        val daysDescription: String,    // the grid read aloud: "Days 1 to 18 complete, day 19 missed, …"
     ) : RecapCard
 
     // 02

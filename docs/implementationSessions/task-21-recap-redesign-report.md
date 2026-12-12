@@ -3,15 +3,15 @@
 Branch `task-21-recap-redesign`. (Task 21's other report, `task-21-report.md`,
 is the project sync, which shares the number.) There is no brief in
 `docs/tasks/`; the plan is the 7 pieces in `docs/STATUS.md`. Designs are in
-`docs/design/recap/` (`ffa398f`). PR not open yet: pieces 6–7 are still to come.
+`docs/design/recap/` (`ffa398f`). PR not open yet: the rest of piece 6 and piece 7 are to come.
 
 - Piece 1, R19 additions to `rules.md`: `dcf96c7` (Priyanshu).
 - Piece 2, `:domain` `Recap` gains the new fields: `921091e`.
 - Piece 3, `RecapScreenData` gains planned days, strictness, milestone day
   numbers, and null for an unknown arc: `36edc75`.
 - Piece 4, UI state (format helpers, card types, `toUiState()`): `40a7947`.
-- Piece 5, story frame (pager, segmented bar, ×, tap zones): committed
-  with its section below.
+- Piece 5, story frame (pager, segmented bar, ×, tap zones): `5e2539e`.
+- Piece 6a, title cards 01 and 09: committed with its section below.
 
 ## Piece 2 — `Recap` gains the R19 fields
 
@@ -300,3 +300,71 @@ both ways, the bar's fill, × and system back both return to Today, the bar
 sitting just below the status bar with card 01's green behind it (item 1),
 the status bar icons switching between card 01 and the others in light and
 dark (item 2), and nothing hidden under the navigation bar.
+
+## Piece 6a — Title cards: 01 "You showed up", 09 "You made it to day"
+
+Who wrote what:
+- **Priyanshu** wrote the production code: `RecapCards.kt` (new) and the
+  changes in `RecapFormat.kt`, `RecapUiState.kt`, `RecapViewModel.kt` and
+  `RecapScreen.kt`.
+- **Claude** wrote the tests, the review and this section.
+
+What changed (R2, R5, R9, R19; no rule changes, no fixture changes):
+- `ui/recap/RecapCards.kt`: `ShowedUpCard` (01) and `MadeItToCard` (09), with
+  shared `CardHeader` and `HeroNumber` (168 sp, set locally because no type
+  token is that big) and `DaysGrid` (ten discs to a row, one TalkBack item).
+  Light and dark previews for both.
+- `RecapCard.MadeItTo` gains `days` (one entry per planned day, null = never
+  reached) and `daysDescription` (the grid read aloud).
+- `RecapFormat.kt`: `daysDescription()` turns the days into runs: "Days 1 to 18
+  complete, day 19 missed, days 20 to 30 never reached."
+- `RecapScreen.kt`: draws the two real cards; the others still show raw values.
+  `RecapRoute`'s `modifier` is now its first parameter.
+- Copy differs from design 09 on purpose: "In strict mode, a missed or partly
+  done day does", because R9 fails a strict arc on either.
+- Card 09 divides by `countedDays`, which settles piece 4's open item 5.
+
+### Not fixed / Open items (piece 6a review)
+
+Sizes below are worked out from the code, not measured on a device.
+
+1. (gap, in the backlog) `RecapCards.kt:157`: card 09 doesn't scroll, so a long
+   arc's grid pushes the text under it ("N of M days complete", why it ended)
+   off the card. On the design's 844 dp height that starts at about 80 days,
+   so a 90-day strict arc is likely affected, not only 120.
+2. (gap) `RecapCards.kt:139`: `HeroNumber` has no `maxLines`, and sp grows with
+   the phone's font size. A three-digit number (100+ days) can break onto two
+   lines on a narrow phone with large text. Large text also makes the overflow
+   in item 1 start sooner. Cap the size or shrink to fit.
+3. (question) A day with nothing required is `complete` (R5) but not counted
+   (R8). On a weekdays-only strict arc the grid and its description show more
+   complete days than the "N of M days complete" line below. Both follow the
+   rules; decide whether the card should explain it.
+4. (nit) `RecapFormat.kt:83`: `daysDescription(emptyList())` returns ".". Can't
+   happen, since a recap has at least one day; the test records it.
+5. (nit) `RecapViewModel.kt:78`: `days` relies on `dayStates` being in date
+   order (same as piece 2's item 6). Worth care in the Swift port, where
+   dictionaries have no order.
+6. (nit) `RecapScreen.kt:59`: Compose's convention puts `modifier` after the
+   required parameters and before the optional ones, so after `onBack`.
+7. (nit) `RecapCards.kt`: formatting (`Space.s6,end`, `CardHeader (`, missing
+   space before `{`), and no newline at the end of this file or `RecapFormat.kt`.
+
+### Tests
+
+- `./gradlew :app:testDebugUnitTest`: 201 / 201 (191 before, 10 new).
+- `./gradlew :domain:test`: not re-run; `:domain` is unchanged since piece 2.
+- `RecapFormatTest` (7 new): one run, several runs with nulls at the end
+  (design 09's own label), a single day, a single null day, two separate runs
+  of the same state, a partial day, an empty list.
+- `RecapViewModelTest` (3 new): `MadeItTo.days` has `plannedDays` entries with
+  nulls after the failure (5 + 9 = 14), a failure on the last day leaves no
+  nulls, a failure on day one leaves 13. The existing "Made it to" test also
+  gains the two new fields.
+- Not tested: the composables (no Compose UI tests set up), the private
+  `failureSentence`, and the "not counted" wording, which a recap's days
+  shouldn't reach.
+
+Not checked on the emulator, and the previews weren't rendered, by Claude.
+Priyanshu should check both cards in light and dark, a failed arc of 90+ days,
+the largest font size, and TalkBack reading the grid as one item.

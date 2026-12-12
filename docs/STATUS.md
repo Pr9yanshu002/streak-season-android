@@ -31,7 +31,7 @@ All merged to `main`. Briefs in `docs/tasks/`, reports in `docs/implementationSe
 
 ## In progress
 
-- Recap redesign on branch `task-21-recap-redesign` (not merged): pieces 1–5 done,
+- Recap redesign on branch `task-21-recap-redesign` (not merged): pieces 1–5 and 6a done,
   designs added (`ffa398f`). Report: `task-21-recap-redesign-report.md`.
 
 ## Next: recap redesign
@@ -52,6 +52,8 @@ Branch `task-21-recap-redesign`. Designs: `docs/design/recap/` (on that branch).
       cards (4 always shown), so 4–8 segments, not 5–8
       (review items fixed; RTL tap zones left as is)
 - [ ] 6. Card composables, light and dark previews
+  - [x] 6a. Title cards 01 and 09 (2 gaps, 1 question, nits open; see the report)
+  - [ ] The other cards: 02–08 and 10 still show raw values
 - [ ] 7. Walk-through, review, report, PR
 
 ## Backlog (not scheduled)
@@ -72,7 +74,10 @@ Branch `task-21-recap-redesign`. Designs: `docs/design/recap/` (on that branch).
   `dayNumber` the recap uses (`task-21-recap-redesign-report.md`, piece 3).
 - Task 18 gaps: display sizes the theme lacks, intention at 18/28 not 20/30, long-arc
   season grid on 08, debug 🐞 button overlapping bottom buttons (debug builds only).
+- A type token for the 168 sp title number on recap cards 01 and 09 (`HeroNumber`).
+- Check how recap card 09's grid fits a very long strict arc (e.g. 120 days);
+  by the numbers it overflows from about 80 (recap report, piece 6a).
 
 ## Last updated
 
-2026-12-09, on `task-21-recap-redesign`, recap piece 5 (`main` at `1c9848d`).
+2026-12-12, on `task-21-recap-redesign`, recap piece 6a (`main` at `1c9848d`).

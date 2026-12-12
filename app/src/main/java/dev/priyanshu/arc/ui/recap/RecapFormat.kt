@@ -1,5 +1,6 @@
 package dev.priyanshu.arc.ui.recap
 
+import dev.priyanshu.arc.domain.model.DayState
 import java.text.NumberFormat
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -66,4 +67,27 @@ internal fun joinWithAnd(items: List<String>): String = when (items.size) {
     0 -> ""
     1 -> items.single()
     else -> items.dropLast(1).joinToString(", ") + " and " + items.last()
+}
+
+/** "Days 1 to 18 complete, day 19 missed, days 20 to 30 never reached." Runs of the same state, read in order. */
+internal fun daysDescription(days: List<DayState?>): String {
+    val parts = mutableListOf<String>()
+    var start = 0
+    while (start < days.size) {
+        var end = start
+        while (end + 1 < days.size && days[end + 1] == days[start]) end++
+        val range = if (start == end) "day ${start + 1}" else "days ${start + 1} to ${end + 1}"
+        parts += "$range ${stateWords(days[start])}"
+        start = end + 1
+    }
+    return parts.joinToString(", ").replaceFirstChar { it.uppercase() } + "."
+}
+
+private fun stateWords(state: DayState?): String = when (state) {
+    null -> "never reached"
+    DayState.COMPLETE -> "complete"
+    DayState.PARTIAL -> "partly done"
+    DayState.MISSED -> "missed"
+    DayState.REST -> "rest"
+    DayState.PENDING, DayState.FUTURE, DayState.OUT_OF_RANGE -> "not counted"
 }

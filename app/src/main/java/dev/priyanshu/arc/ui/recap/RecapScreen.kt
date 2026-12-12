@@ -56,6 +56,7 @@ import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun RecapRoute(
+    modifier: Modifier = Modifier,
     arcId: String,
     onRunAgain: () -> Unit,
     onStartNew: () -> Unit,
@@ -64,7 +65,6 @@ fun RecapRoute(
     // whole process, so a second recap would flash the first one's cards
     // until load() resets it.
     viewModel: RecapViewModel = koinViewModel(key = arcId),
-    modifier: Modifier = Modifier,
 ) {
     // Load when the recap opens and again if the arc id changes. Each arc id
     // has its own view model (keyed above), so this reads that arc's data.
@@ -98,7 +98,7 @@ fun RecapScreen(
             val cards = state.cards
             val pagerState = rememberPagerState(pageCount = { cards.size })
             val scope = rememberCoroutineScope()
-            // The bar and × take the colours of the card being shown.
+            // The bar and × take the colors of the card being shown.
             val current = pageColors(cards[pagerState.currentPage])
             // The status bar icons follow the card: light icons on a dark
             // background (card 01 in light theme), dark icons on a light one.
@@ -231,21 +231,24 @@ private fun RecapCardView(
     onRunAgain: () -> Unit,
     onStartNew: () -> Unit,
 ) {
-    // Temporary until piece 6 draws the real cards: shows each card's raw
-    // values so the mapping can be checked on a real arc.
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(card::class.simpleName.orEmpty(), style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(8.dp))
-        Text(card.toString(), style = MaterialTheme.typography.bodySmall)
-        if (card is RecapCard.WhatNext) {
-            Spacer(Modifier.height(24.dp))
-            Button(onClick = onRunAgain, modifier = Modifier.fillMaxWidth()) { Text("Run it again") }
-            OutlinedButton(onClick = onStartNew, modifier = Modifier.fillMaxWidth()) { Text("Start something new") }
+
+    when (card) {
+        is RecapCard.ShowedUp -> ShowedUpCard(card)
+        is RecapCard.MadeItTo -> MadeItToCard(card)
+        else -> Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Text(card::class.simpleName.orEmpty(), style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.height(8.dp))
+            Text(card.toString(), style = MaterialTheme.typography.bodySmall)
+            if (card is RecapCard.WhatNext) {
+                Spacer(Modifier.height(24.dp))
+                Button(onClick = onRunAgain, modifier = Modifier.fillMaxWidth()) { Text("Run it again") }
+                OutlinedButton(onClick = onStartNew, modifier = Modifier.fillMaxWidth()) { Text("Start something new") }
+            }
         }
     }
 }

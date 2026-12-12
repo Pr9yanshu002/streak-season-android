@@ -1,5 +1,9 @@
 package dev.priyanshu.arc.ui.recap
 
+import dev.priyanshu.arc.domain.model.DayState.COMPLETE
+import dev.priyanshu.arc.domain.model.DayState.MISSED
+import dev.priyanshu.arc.domain.model.DayState.PARTIAL
+import dev.priyanshu.arc.domain.model.DayState.REST
 import java.time.DayOfWeek
 import java.time.DayOfWeek.FRIDAY
 import java.time.DayOfWeek.MONDAY
@@ -152,5 +156,52 @@ class RecapFormatTest {
         assertEquals("A", joinWithAnd(listOf("A")))
         assertEquals("A and B", joinWithAnd(listOf("A", "B")))
         assertEquals("A, B and C", joinWithAnd(listOf("A", "B", "C")))
+    }
+
+    // --- daysDescription ---
+
+    @Test
+    fun `days description of one run is one range`() {
+        assertEquals("Days 1 to 5 complete.", daysDescription(List(5) { COMPLETE }))
+    }
+
+    @Test
+    fun `days description reads several runs in order, with nulls never reached`() {
+        // Design 09's own label: 18 complete + 1 missed + 11 never reached = 30.
+        assertEquals(
+            "Days 1 to 18 complete, day 19 missed, days 20 to 30 never reached.",
+            daysDescription(List(18) { COMPLETE } + MISSED + List(11) { null }),
+        )
+    }
+
+    @Test
+    fun `days description of a single day says day, not days`() {
+        assertEquals("Day 1 missed.", daysDescription(listOf(MISSED)))
+    }
+
+    @Test
+    fun `days description names a single never-reached day`() {
+        assertEquals("Day 1 missed, day 2 never reached.", daysDescription(listOf(MISSED, null)))
+    }
+
+    @Test
+    fun `days description keeps two runs of the same state apart`() {
+        // 2 complete, 1 rest, 2 complete: the second run starts again at day 4.
+        assertEquals(
+            "Days 1 to 2 complete, day 3 rest, days 4 to 5 complete.",
+            daysDescription(listOf(COMPLETE, COMPLETE, REST, COMPLETE, COMPLETE)),
+        )
+    }
+
+    @Test
+    fun `days description names a partial day as partly done`() {
+        assertEquals("Day 1 complete, day 2 partly done.", daysDescription(listOf(COMPLETE, PARTIAL)))
+    }
+
+    // A recap always has at least one day, so this can't reach the screen. It
+    // records what happens today: no crash, and only the full stop is left.
+    @Test
+    fun `days description of an empty list is only the full stop`() {
+        assertEquals(".", daysDescription(emptyList()))
     }
 }
