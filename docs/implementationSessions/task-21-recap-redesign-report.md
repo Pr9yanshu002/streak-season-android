@@ -326,16 +326,21 @@ What changed (R2, R5, R9, R19; no rule changes, no fixture changes):
 
 ### Not fixed / Open items (piece 6a review)
 
-Sizes below are worked out from the code, not measured on a device.
+Items 1 and 2 were fixed after the first 6a commit (`12c9ed1`).
 
-1. (gap, in the backlog) `RecapCards.kt:157`: card 09 doesn't scroll, so a long
-   arc's grid pushes the text under it ("N of M days complete", why it ended)
-   off the card. On the design's 844 dp height that starts at about 80 days,
-   so a 90-day strict arc is likely affected, not only 120.
-2. (gap) `RecapCards.kt:139`: `HeroNumber` has no `maxLines`, and sp grows with
-   the phone's font size. A three-digit number (100+ days) can break onto two
-   lines on a narrow phone with large text. Large text also makes the overflow
-   in item 1 start sooner. Cap the size or shrink to fit.
+1. (gap, fixed by Claude when asked) Card 09's grid pushed the text under it
+   off the card on a long arc, from about 80 days. The grid now gets only the
+   free space, and `daysGridLayout` picks the first of 10, 15, 20, 25 or 30
+   columns that fits, with smaller discs. A short arc keeps the design's ten
+   columns of 22 dp. On a short screen (card under 640 dp) the big number is
+   96 dp instead of 168. If no layout fits, the grid is left out: a cut-off
+   one could hide the day that ended the arc.
+   Still open: at double text size on a 360×640 phone there's no grid and the
+   last sentence is cut. The card doesn't scroll, because `RecapScreen.kt`
+   plans to render these cards into a fixed-size PNG.
+2. (gap, fixed by Claude when asked) `HeroNumber` is sized in dp, so it no
+   longer grows with the phone's font size, and it never wraps. Three digits
+   fit a 360 dp wide phone.
 3. (question) A day with nothing required is `complete` (R5) but not counted
    (R8). On a weekdays-only strict arc the grid and its description show more
    complete days than the "N of M days complete" line below. Both follow the
@@ -352,7 +357,7 @@ Sizes below are worked out from the code, not measured on a device.
 
 ### Tests
 
-- `./gradlew :app:testDebugUnitTest`: 201 / 201 (191 before, 10 new).
+- `./gradlew :app:testDebugUnitTest`: 207 / 207 (191 before, 16 new).
 - `./gradlew :domain:test`: not re-run; `:domain` is unchanged since piece 2.
 - `RecapFormatTest` (7 new): one run, several runs with nulls at the end
   (design 09's own label), a single day, a single null day, two separate runs
@@ -365,6 +370,14 @@ Sizes below are worked out from the code, not measured on a device.
   `failureSentence`, and the "not counted" wording, which a recap's days
   shouldn't reach.
 
-Not checked on the emulator, and the previews weren't rendered, by Claude.
+- `DaysGridLayoutTest` (6 new, for the fix to item 1): the design's layout for a
+  short arc, the exact-fit boundary, part rows, 90 to 365 days fitting, discs
+  narrower than their column, and no grid when nothing fits.
+
+For items 1 and 2, Claude rendered card 09 to images with a temporary
+Robolectric test (not kept), light theme only: 30, 120 and 365 days at
+390×844; 30 and 120 at 360×640; 120 with larger text. Card 01 was rendered
+with three digits at 360×640. These had no status or navigation bar, so a real
+phone has a little less room. Not checked on the emulator.
 Priyanshu should check both cards in light and dark, a failed arc of 90+ days,
 the largest font size, and TalkBack reading the grid as one item.
