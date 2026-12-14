@@ -235,6 +235,9 @@ private fun RecapCardView(
     when (card) {
         is RecapCard.ShowedUp -> ShowedUpCard(card)
         is RecapCard.MadeItTo -> MadeItToCard(card)
+        is RecapCard.Intention -> IntentionCard(card)
+        is RecapCard.LongestStreak -> LongestStreakCard(card)
+        is RecapCard.ToughestWeek -> ToughestWeekCard(card)
         else -> Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -296,6 +299,8 @@ private fun RecapScreenPreview() {
                             DayState.COMPLETE, DayState.MISSED, DayState.COMPLETE,
                         ),
                         restNote = "Thursday was a rest day, so the week counts six days, not seven.",
+                        weekDescription = "Monday complete, Tuesday missed, Wednesday partly done, Thursday rest, " +
+                            "Friday complete, Saturday missed, Sunday complete.",
                     ),
                 ),
             ),

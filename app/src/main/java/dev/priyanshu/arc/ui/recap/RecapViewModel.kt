@@ -110,16 +110,32 @@ private fun RecapScreenData.longestStreak(): RecapCard.LongestStreak? {
     val run = recap.bestStreakRun ?: return null
     val before = run.firstDate.minusDays(1)
     val after = run.lastDate.plusDays(1)
-    // The run plus one day either side, when those days are in the recap
-    // period, so the strip shows what came before it and what ended it.
-    val strip = recap.dayStates
-        .filterKeys { !it.isBefore(before) && !it.isAfter(after) }
-        .map { (date, state) -> StripDay(state = state, inRun = date != before && date != after) }
+    // The run plus one day either side, when those days are in the recap period.
+    val stripStates = recap.dayStates.filterKeys {!it.isBefore(before) and !it.isAfter(after)}
+    val restCount = run.restDates.size
+    val restNote = when {
+        restCount == 0 -> null
+        restCount == 1 -> "A rest day on ${longDate(run.restDates.single())} kept it going."
+        restCount <= 3 -> "Rest days on ${joinWithAnd(run.restDates.map(::longDate))} kept it going."
+        else -> "${spellOut(restCount)} rest days kept it going."
+    }
+    // "From 13 January to 6 February: a missed day, then 23 days in a row,
+    // 1 rest day among them, then a partly done day."
+    val inARow = plural(recap.bestStreak, "day") + " in a row" +
+            if (restCount > 0) ", ${plural(restCount, "rest day")} among them" else ""
+    val parts = listOfNotNull(
+        recap.dayStates[before]?.let { "a ${stateWords(it)} day" },
+        inARow,
+        recap.dayStates[after]?.let { "a ${stateWords(it)} day" },
+    )
+
     return RecapCard.LongestStreak(
         days = recap.bestStreak,
-        dateRange = dateRange(run.firstDate, run.lastDate),
-        restDates = run.restDates.map(::longDate),
-        strip = strip,
+        dateRange = longDateRange(run.firstDate, run.lastDate),
+        restNote = restNote,
+        strip = stripStates.map {(date,state) -> StripDay(state, date!=before && date!=after)},
+        stripDescription = "From ${longDate(stripStates.keys.first())} to ${longDate(stripStates.keys.last())}: " +
+                parts.joinToString(", then ") + ".",
     )
 }
 
@@ -139,12 +155,16 @@ private fun RecapScreenData.toughestWeek(): RecapCard.ToughestWeek? {
     } else {
         null
     }
+    val weekDescription = dates.zip(week).joinToString(", ") { (date, state) ->
+        "${dayName(date.dayOfWeek)} ${if (state == null) "not part of the arc" else stateWords(state)}"
+    } + "."
     return RecapCard.ToughestWeek(
         dateRange = dateRange(hardest.firstDateInPeriod, hardest.lastDateInPeriod),
         completeDays = hardest.completeDays,
         countedDays = hardest.countedDays,
         week = week,
         restNote = restNote,
+        weekDescription = weekDescription
     )
 }
 

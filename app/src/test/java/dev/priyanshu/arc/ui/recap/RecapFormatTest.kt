@@ -79,6 +79,23 @@ class RecapFormatTest {
         assertEquals("Thursday", dayName(THURSDAY))
     }
 
+    // --- longDateRange ---
+
+    @Test
+    fun `long date range for a single day shows the day once`() {
+        assertEquals("14 January", longDateRange(LocalDate.of(2027, 1, 14), LocalDate.of(2027, 1, 14)))
+    }
+
+    @Test
+    fun `long date range of two days names both in full, even in one month`() {
+        assertEquals("14 January – 15 January", longDateRange(LocalDate.of(2027, 1, 14), LocalDate.of(2027, 1, 15)))
+    }
+
+    @Test
+    fun `long date range across months matches design 03`() {
+        assertEquals("14 January – 5 February", longDateRange(LocalDate.of(2027, 1, 14), LocalDate.of(2027, 2, 5)))
+    }
+
     // --- durationText ---
 
     @Test

@@ -54,8 +54,9 @@ sealed interface RecapCard {
     data class LongestStreak(
         val days: Int,
         val dateRange: String,          // "14 Jan – 5 Feb"
-        val restDates: List<String>,    // ["22 January"]
+        val restNote: String?,    // ["22 January"]
         val strip: List<StripDay>,      // the run plus the day either side, in date order
+        val stripDescription: String,
     ) : RecapCard
 
     // 04
@@ -65,6 +66,7 @@ sealed interface RecapCard {
         val countedDays: Int,
         val week: List<DayState?>,      // Monday..Sunday; null = not part of the arc
         val restNote: String?,          // only when rest days explain the whole gap
+        val weekDescription: String,
     ) : RecapCard
 
     // 05

@@ -31,7 +31,7 @@ All merged to `main`. Briefs in `docs/tasks/`, reports in `docs/implementationSe
 
 ## In progress
 
-- Recap redesign on branch `task-21-recap-redesign` (not merged): pieces 1–5 and 6a done,
+- Recap redesign on branch `task-21-recap-redesign` (not merged): pieces 1–5 and 6a–6b done,
   designs added (`ffa398f`). Report: `task-21-recap-redesign-report.md`.
 
 ## Next: recap redesign
@@ -54,7 +54,9 @@ Branch `task-21-recap-redesign`. Designs: `docs/design/recap/` (on that branch).
 - [ ] 6. Card composables, light and dark previews
   - [x] 6a. Title cards 01 and 09 (long grids and big numbers fixed; 1 question,
         nits open; see the report)
-  - [ ] The other cards: 02–08 and 10 still show raw values
+  - [x] 6b. Cards 02 intention, 03 longest streak, 04 toughest week (nits open; see
+        the report)
+  - [ ] The other cards: 05–08 and 10 still show raw values
 - [ ] 7. Walk-through, review, report, PR
 
 ## Backlog (not scheduled)
@@ -77,7 +79,11 @@ Branch `task-21-recap-redesign`. Designs: `docs/design/recap/` (on that branch).
   season grid on 08, debug 🐞 button overlapping bottom buttons (debug builds only).
 - A type token for the 168 sp title number on recap cards 01 and 09 (`HeroNumber`).
 - Recap card 09 at double text size on a very small phone (360×640): last sentence cut.
+- Recap card 03, check in the recap walk-through: long streaks (about 90 days and up)
+  overflow the card; large font sizes can push "days" off the row (6b review, 6 and 7).
+- Contract question: should R21 limit the intention's length? A very long one overflows
+  recap card 02 (6b review, 8).
 
 ## Last updated
 
-2026-12-12, on `task-21-recap-redesign`, recap piece 6a (`main` at `1c9848d`).
+2026-12-14, on `task-21-recap-redesign`, recap piece 6b (`main` at `1c9848d`).

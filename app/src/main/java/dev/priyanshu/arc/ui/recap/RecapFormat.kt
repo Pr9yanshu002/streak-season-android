@@ -83,7 +83,7 @@ internal fun daysDescription(days: List<DayState?>): String {
     return parts.joinToString(", ").replaceFirstChar { it.uppercase() } + "."
 }
 
-private fun stateWords(state: DayState?): String = when (state) {
+internal fun stateWords(state: DayState?): String = when (state) {
     null -> "never reached"
     DayState.COMPLETE -> "complete"
     DayState.PARTIAL -> "partly done"
@@ -91,3 +91,6 @@ private fun stateWords(state: DayState?): String = when (state) {
     DayState.REST -> "rest"
     DayState.PENDING, DayState.FUTURE, DayState.OUT_OF_RANGE -> "not counted"
 }
+
+internal fun longDateRange(start: LocalDate, end: LocalDate): String =
+    if (start==end) longDate(start) else "${longDate(start)} – ${longDate(end)}"

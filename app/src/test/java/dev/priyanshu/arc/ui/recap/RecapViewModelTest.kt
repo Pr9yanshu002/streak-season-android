@@ -285,7 +285,7 @@ class RecapViewModelTest {
         val card = data.card<RecapCard.LongestStreak>()
 
         assertEquals(4, card.days)
-        assertEquals("7–10 Jan", card.dateRange)
+        assertEquals("7 January – 10 January", card.dateRange)
         assertEquals(
             listOf(
                 StripDay(MISSED, inRun = false),
@@ -334,14 +334,94 @@ class RecapViewModelTest {
     }
 
     @Test
-    fun `rest days inside the run are listed as long dates`() {
+    fun `a streak without rest days has no rest note`() {
+        assertNull(restingOn().card<RecapCard.LongestStreak>().restNote)
+    }
+
+    @Test
+    fun `one rest day in the streak is named by its date`() {
+        assertEquals(
+            "A rest day on 8 January kept it going.",
+            restingOn(8).card<RecapCard.LongestStreak>().restNote,
+        )
+    }
+
+    @Test
+    fun `two rest days in the streak are named by their dates`() {
+        assertEquals(
+            "Rest days on 8 January and 12 January kept it going.",
+            restingOn(8, 12).card<RecapCard.LongestStreak>().restNote,
+        )
+    }
+
+    @Test
+    fun `three rest days in the streak are still named by their dates`() {
+        assertEquals(
+            "Rest days on 8 January, 12 January and 15 January kept it going.",
+            restingOn(8, 12, 15).card<RecapCard.LongestStreak>().restNote,
+        )
+    }
+
+    @Test
+    fun `four rest days in the streak are counted, not named`() {
+        assertEquals(
+            "Four rest days kept it going.",
+            restingOn(8, 10, 12, 15).card<RecapCard.LongestStreak>().restNote,
+        )
+    }
+
+    @Test
+    fun `the strip description names the day before the run and the day after it`() {
+        // Run 7–10 Jan (4 days); 6 Jan missed before it, 11 Jan partial after it.
         val data = baseline().withRecap {
             copy(
-                dayStates = dayStates + (day(8) to REST) + (day(12) to REST),
-                bestStreakRun = StreakRun(day(5), day(18), restDates = listOf(day(8), day(12))),
+                dayStates = dayStates + (day(6) to MISSED) + (day(11) to PARTIAL),
+                bestStreak = 4,
+                bestStreakRun = StreakRun(day(7), day(10), restDates = emptyList()),
             )
         }
-        assertEquals(listOf("8 January", "12 January"), data.card<RecapCard.LongestStreak>().restDates)
+        assertEquals(
+            "From 6 January to 11 January: a missed day, then 4 days in a row, then a partly done day.",
+            data.card<RecapCard.LongestStreak>().stripDescription,
+        )
+    }
+
+    @Test
+    fun `the strip description of a run from day one starts with the run`() {
+        // Run 5–8 Jan (4 days), broken by 9 Jan. No 4 Jan: the arc starts on the 5th.
+        assertEquals(
+            "From 5 January to 9 January: 4 days in a row, then a missed day.",
+            failedBaseline().card<RecapCard.LongestStreak>().stripDescription,
+        )
+    }
+
+    @Test
+    fun `the strip description of a run to the last day ends with the run`() {
+        // Run 15–18 Jan (4 days) after a missed 14 Jan; the arc ends on the 18th.
+        val data = baseline().withRecap {
+            copy(
+                dayStates = dayStates + (day(14) to MISSED),
+                bestStreak = 4,
+                bestStreakRun = StreakRun(day(15), day(18), restDates = emptyList()),
+            )
+        }
+        assertEquals(
+            "From 14 January to 18 January: a missed day, then 4 days in a row.",
+            data.card<RecapCard.LongestStreak>().stripDescription,
+        )
+    }
+
+    @Test
+    fun `the strip description counts the rest days inside the run`() {
+        // The whole arc is one run: 14 days, rest days included (R11).
+        assertEquals(
+            "From 5 January to 18 January: 14 days in a row, 1 rest day among them.",
+            restingOn(8).card<RecapCard.LongestStreak>().stripDescription,
+        )
+        assertEquals(
+            "From 5 January to 18 January: 14 days in a row, 2 rest days among them.",
+            restingOn(8, 12).card<RecapCard.LongestStreak>().stripDescription,
+        )
     }
 
     // ---------------------------------------------------------------------
@@ -365,6 +445,8 @@ class RecapViewModelTest {
                 countedDays = 7,
                 week = listOf(MISSED, MISSED, COMPLETE, COMPLETE, COMPLETE, COMPLETE, COMPLETE),
                 restNote = null,   // no rest days
+                weekDescription = "Monday missed, Tuesday missed, Wednesday complete, Thursday complete, " +
+                    "Friday complete, Saturday complete, Sunday complete.",
             ),
             data.card<RecapCard.ToughestWeek>(),
         )
@@ -434,6 +516,27 @@ class RecapViewModelTest {
 
         assertEquals("7–11 Jan", card.dateRange)
         assertEquals(listOf(null, null, COMPLETE, MISSED, COMPLETE, COMPLETE, COMPLETE), card.week)
+        assertEquals(
+            "Monday not part of the arc, Tuesday not part of the arc, Wednesday complete, Thursday missed, " +
+                "Friday complete, Saturday complete, Sunday complete.",
+            card.weekDescription,
+        )
+    }
+
+    @Test
+    fun `the week description names rest and partly done days`() {
+        // Week 12–18 Jan: Thu rested, Sun partial, the other 5 complete: 5 of 6 counted.
+        val data = baseline().withRecap {
+            copy(
+                dayStates = dayStates + (day(15) to REST) + (day(18) to PARTIAL),
+                hardestWeek = fullWeek(completeDays = 5, countedDays = 6),
+            )
+        }
+        assertEquals(
+            "Monday complete, Tuesday complete, Wednesday complete, Thursday rest, " +
+                "Friday complete, Saturday complete, Sunday partly done.",
+            data.card<RecapCard.ToughestWeek>().weekDescription,
+        )
     }
 
     @Test
@@ -797,6 +900,16 @@ class RecapViewModelTest {
                 bestStreakRun = StreakRun(day(7), end, restDates = emptyList()),
             )
         }
+    }
+
+    // The baseline with these January dates rested. Rest days keep a streak
+    // going (R11), so the whole arc is still one 14-day run.
+    private fun restingOn(vararg daysOfMonth: Int) = baseline().withRecap {
+        val dates = daysOfMonth.map { day(it) }
+        copy(
+            dayStates = dayStates + dates.associateWith { REST },
+            bestStreakRun = StreakRun(day(5), day(18), restDates = dates),
+        )
     }
 
     // The week of Mon 12 – Sun 18 Jan, wholly inside the baseline arc.

@@ -11,7 +11,8 @@ is the project sync, which shares the number.) There is no brief in
   numbers, and null for an unknown arc: `36edc75`.
 - Piece 4, UI state (format helpers, card types, `toUiState()`): `40a7947`.
 - Piece 5, story frame (pager, segmented bar, ×, tap zones): `5e2539e`.
-- Piece 6a, title cards 01 and 09: committed with its section below.
+- Piece 6a, title cards 01 and 09: `12c9ed1`, fixes `5538067`.
+- Piece 6b, cards 02–04: committed with its section below.
 
 ## Piece 2 — `Recap` gains the R19 fields
 
@@ -381,3 +382,77 @@ with three digits at 360×640. These had no status or navigation bar, so a real
 phone has a little less room. Not checked on the emulator.
 Priyanshu should check both cards in light and dark, a failed arc of 90+ days,
 the largest font size, and TalkBack reading the grid as one item.
+
+## Piece 6b — Cards 02 intention, 03 longest streak, 04 toughest week
+
+Who wrote what:
+- **Priyanshu** wrote the production code: `RecapCards.kt`, `RecapFormat.kt`,
+  `RecapUiState.kt`, `RecapViewModel.kt`, `RecapScreen.kt`.
+- **Claude** wrote the tests, the review and this section. Priyanshu also asked
+  Claude to fix review items 1–5 and 9 in the production code, a one-off
+  exception to `piece-tests`' rule.
+
+What changed (R11, R19; no rule changes, no fixture changes):
+- `RecapCards.kt`: `IntentionCard` (02), `LongestStreakCard` (03) and
+  `ToughestWeekCard` (04), with shared `DiscGrid` (fixed columns, card 03 only),
+  `WeekRow` and `StateLegend`. `DaysGrid` (card 09) is unchanged. Light and
+  dark previews for all three.
+- `RecapCard.LongestStreak`: `restDates` is replaced by `restNote` (names one
+  to three rest days, counts four or more, null for none), and it gains
+  `stripDescription`, the strip read aloud.
+- `RecapCard.ToughestWeek` gains `weekDescription`, the week read aloud.
+- `RecapFormat.kt`: `longDateRange()` ("14 January – 5 February"), used by card
+  03, which settles piece 4's open item 1. `stateWords()` is now internal.
+- `RecapScreen.kt`: draws the three new cards.
+
+### Not fixed / Open items (piece 6b review)
+
+1. (bug, fixed by Claude when asked) The app didn't compile: `DaysGrid` had been
+   replaced by `DiscGrid` while card 09 still used it, two imports were missing,
+   and the frame preview had no `weekDescription`.
+2. (bug, fixed by Claude when asked) Muted text used `surfaceVariant`, a
+   background colour, and was nearly invisible. Now `onSurfaceVariant`.
+3. (bug, fixed by Claude when asked) Card 04 didn't draw its week or legend.
+4. (bug, fixed by Claude when asked) Card 04 read "3 of 6"; now "3 of 6 days" in
+   the title style, with the plural handled.
+5. (bug, fixed by Claude when asked) Card 03 showed short dates; now long ones.
+6. (gap, backlog) `DiscGrid` doesn't shrink to fit, so a long run pushes card
+   03's rest note and legend off the card: roughly from a 90-day run at 390×844,
+   sooner on smaller phones (worked out from the sizes, not rendered).
+7. (gap, backlog) Card 03's 120 sp number grows with the phone's font size, so a
+   three-digit streak can push "days" off the row.
+8. (question, backlog) The intention has no length limit, so a very long one
+   overflows card 02 even at 24 sp. Should R21 limit it?
+9. (gap, fixed by Claude when asked) Cards 02–04 had no previews of their own.
+10. (settled) "Kept it going" also shows for a rest day at the start or end of
+    the run. Priyanshu keeps the wording: R11 counts rest days in the run.
+11. (nit) A one-day streak reads "1 day in a row" to TalkBack, and a strip of
+    one date reads "From 5 January to 5 January".
+12. (nit) `RecapUiState.kt:57`: the `restNote` comment still shows the old list.
+13. (nit) `RecapCards.kt`: unused `AppRoute` import; `LongestStreakCard` and
+    `ToughestWeekCard` are public while the other cards are internal.
+    `RecapViewModel.kt:114` uses `and` where `&&` is meant.
+
+The second review, after the fixes, found one more:
+
+14. (nit) `RecapCards.kt`, card 04: a week across two months ("29 Dec – 4 Jan")
+    probably wraps to two lines at 56 sp. There's room for it; check how it looks.
+
+### Tests
+
+- `./gradlew :app:assembleDebug`: builds.
+- `./gradlew :app:testDebugUnitTest`: 219 / 219 (207 before).
+- `./gradlew :domain:test`: 202 / 202.
+- `RecapFormatTest` (3 new): `longDateRange` for one day, two days in one month,
+  and across months (design 03's dates).
+- `RecapViewModelTest` (10 new, 1 removed): the rest note for 0, 1, 2, 3 and 4
+  rest days (replacing the `restDates` test); the strip description with a day
+  on both sides, none before, none after, and with 1 and 2 rest days; the week
+  description with rest and partly done days. The week cut by the arc's start
+  now also checks "not part of the arc", the full-week test gains
+  `weekDescription`, and the strip test expects long dates.
+- Not tested: the composables (no Compose UI tests set up).
+
+Not checked on the emulator by Claude, and the previews weren't rendered, only
+compiled. Priyanshu should check cards 02–04 in light and dark, and TalkBack
+reading the strip and the week as one item each.
