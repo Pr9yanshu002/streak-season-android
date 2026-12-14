@@ -63,7 +63,6 @@ class MainActivity : ComponentActivity() {
                                 onRunAgain = { route = AppRoute.CreateArc(remixFromArcId = current.arcId) },
                                 onStartNew = { route = AppRoute.CreateArc() },
                                 onBack = { route = AppRoute.Today },
-                                modifier = Modifier.padding(innerPadding),
                             )
 
                         is AppRoute.CreateArc ->

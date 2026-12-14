@@ -20,8 +20,10 @@ import dev.priyanshu.arc.domain.model.ScheduleType
 import dev.priyanshu.arc.domain.model.Strictness
 import dev.priyanshu.arc.domain.rules.RulesEngine
 import dev.priyanshu.arc.domain.rules.Resolution
+import dev.priyanshu.arc.domain.rules.dayNumber
 import dev.priyanshu.arc.domain.rules.recap.Recap
 import dev.priyanshu.arc.domain.rules.recap.recap
+import dev.priyanshu.arc.domain.rules.totalDays
 import java.time.LocalDate
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
@@ -81,6 +83,11 @@ data class RecapScreenData(
     val arcName: String,
     val startDate: LocalDate,
     val endDate: LocalDate,
+    // R2 totalDays: the planned length. Differs from recap.daysReached on a
+    // failed arc ("30 days" planned, "made it to day 19").
+    val plannedDays: Int,
+    // The failed title card names it ("Strict").
+    val strictness: Strictness,
     val intention: String?,
     val commitments: List<Commitment>,
     val milestones: List<RecapMilestone>,
@@ -92,6 +99,9 @@ data class RecapScreenData(
 data class RecapMilestone(
     val kind: MilestoneKind,
     val date: LocalDate,
+    // R2 dayNumber on that date ("Day 23"), from the engine rather than
+    // worked out here from startDate.
+    val dayNumber: Int,
     val reflection: String?,
 )
 
@@ -209,31 +219,38 @@ class ArcRepository(
         )
     }
 
-    // R19 (docs/tasks/15) — assembles everything the recap screen needs in one
-    // shot (the recap is shown once, not observed). Returns null when the arc
-    // hasn't ended: recap() itself gates on COMPLETED/FAILED, so a null here
-    // means "no recap to show". Reuses observeSnapshot so the four-DAO load
-    // isn't duplicated; reads the ArcEntity directly only for intention, which
-    // the domain Arc trims out as UI-only.
+    // R19 (docs/tasks/15) — everything the recap screen needs, read once (the
+    // recap is shown, not observed). Null means "no recap to show": the arc
+    // doesn't exist, or hasn't ended (recap() gates on COMPLETED/FAILED).
     suspend fun getRecapScreenData(arcId: String): RecapScreenData? {
+        // observeSnapshot throws for an unknown id (requireNotNull), so check
+        // first: a missing arc is "no recap", not a crash.
+        arcDao.observeById(arcId).first() ?: return null
+
         val snapshot = observeSnapshot(arcId).first()
-        val resolution = RulesEngine.resolve(snapshot.arc, snapshot.commitments, snapshot.days, clock.now())
-        val recapStats = recap(snapshot.arc, snapshot.commitments, snapshot.days, resolution) ?: return null
-        val arcEntity = arcDao.observeById(arcId).first() ?: return null
+        val arc = snapshot.arc
+        val resolution = RulesEngine.resolve(arc, snapshot.commitments, snapshot.days, clock.now())
+        val recapStats = recap(arc, snapshot.commitments, snapshot.days, resolution) ?: return null
+
         val milestones = milestoneDao.observeByArc(arcId).first().mapNotNull { entity ->
             val triggeredOn = entity.triggeredOnDate ?: return@mapNotNull null
+            val date = LocalDate.parse(triggeredOn)
             RecapMilestone(
                 kind = MilestoneKind.valueOf(entity.kind.uppercase()),
-                date = LocalDate.parse(triggeredOn),
+                date = date,
+                dayNumber = dayNumber(arc, date),
                 reflection = entity.reflection,
             )
         }
+
         return RecapScreenData(
             recap = recapStats,
-            arcName = arcEntity.name,
-            startDate = snapshot.arc.startDate,
-            endDate = snapshot.arc.endDate,
-            intention = arcEntity.intention,
+            arcName = arc.name,
+            startDate = arc.startDate,
+            endDate = arc.endDate,
+            plannedDays = totalDays(arc),
+            strictness = arc.strictness,
+            intention = snapshot.intention,
             commitments = snapshot.commitments,
             milestones = milestones,
         )

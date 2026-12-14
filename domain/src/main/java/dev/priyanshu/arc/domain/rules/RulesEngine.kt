@@ -344,8 +344,10 @@ fun totalDays(startDate: LocalDate, endDate: LocalDate): Int =
  * before the arc starts (elapsedDates is empty), `1` on the start date, and
  * pinned at [totalDays] from the end date onward, since elapsedDates caps at
  * `endDate` and never grows past it.
+ * Public so :app can show a milestone's day number ("Day 23") without
+ * re-deriving R2.
  */
-internal fun dayNumber(arc: Arc, today: LocalDate): Int = elapsedDates(arc, today).size
+public fun dayNumber(arc: Arc, today: LocalDate): Int = elapsedDates(arc, today).size
 
 /**
  * R3/R4 — every commitment's status on a single date. Every commitment gets
@@ -434,23 +436,33 @@ internal fun currentStreak(arc: Arc, dayStates: Map<LocalDate, DayState>, today:
 }
 
 /**
- * R11 — the best streak: the longest run of consecutive elapsed dates that
- * are `complete` or `rest`. A `pending` today is ignored entirely — it
- * neither extends nor breaks a run — everything else that isn't `complete`
- * or `rest` breaks it.
+ * R11 / R19 — the dates of the best streak: the longest run of consecutive
+ * elapsed dates that are `complete` or `rest`, with a `pending` today skipped
+ * exactly as [bestStreak] does. On a tie the earliest run wins (R19). Empty
+ * when no date is a streak day.
  */
-internal fun bestStreak(arc: Arc, dayStates: Map<LocalDate, DayState>, today: LocalDate): Int {
-    var best = 0
-    var running = 0
+internal fun bestStreakDates(arc: Arc, dayStates: Map<LocalDate, DayState>, today: LocalDate): List<LocalDate> {
+    var best: List<LocalDate> = emptyList()
+    val running = mutableListOf<LocalDate>()
     for (date in elapsedDates(arc, today)) {
         val state = dayStates.getValue(date)
         if (state == DayState.PENDING) continue
 
-        running = if (isStreakDay(state)) running + 1 else 0
-        if (running > best) best = running
+        if (isStreakDay(state)) {
+            running.add(date)
+            // Only a strictly longer run replaces best, so a later run of the
+            // same length never wins: earliest on a tie.
+            if (running.size > best.size) best = running.toList()
+        } else {
+            running.clear()
+        }
     }
     return best
 }
+
+/** R11 — the best streak's length. Same walk as [bestStreakDates], so the two can't disagree. */
+internal fun bestStreak(arc: Arc, dayStates: Map<LocalDate, DayState>, today: LocalDate): Int =
+    bestStreakDates(arc, dayStates, today).size
 
 /** R11 — a day that keeps a streak alive: completed outright, or covered by a rest token. */
 private fun isStreakDay(state: DayState?): Boolean = state == DayState.COMPLETE || state == DayState.REST

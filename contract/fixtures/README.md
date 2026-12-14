@@ -143,9 +143,21 @@ change to a fixture the way you'd treat a change to a public API.
     top-level one. `days_reached` is the arc length for a completed arc, or the
     day reached before failing for a failed one.
   - `hardest_week` is `{ week_key, week_start, week_end, complete_days,
-    counted_days }` (`week_start`/`week_end` are the Monday/Sunday of that ISO
-    week, which the recap card renders as a date range), or **omitted to assert
-    there is no hardest week**.
+    counted_days, first_date_in_period, last_date_in_period }`
+    (`week_start`/`week_end` are the Monday/Sunday of that ISO week;
+    `first_date_in_period`/`last_date_in_period` are the part of it inside the
+    recap period, which the recap card renders as a date range), or **omitted
+    to assert there is no hardest week**.
+  - `day_states` (required) maps every date in the recap period to its R5
+    state, asserted as a whole map; dates after a failure are not in it.
+  - `best_streak_run` is `{ first_date, last_date, rest_dates }` (rest dates
+    inside the run, in date order, `[]` if none), or **omitted to assert there
+    is no run** (best streak 0). On a tie it is the earliest run.
+  - `season` (required) is `{ complete, partial, missed, rest }`. The first
+    three are over R8's counted set and add up to `counted_days`; `rest` is
+    counted over the whole recap period.
+  - `failure` is `{ date, state }` (`partial` or `missed`) for a failed arc, or
+    **omitted to assert there is none** (a completed arc).
   - `commitment_totals` maps commitment id to a total tagged by `kind`:
     `binary` → `days_done`; `measured` (counter/duration) → `total` +
     `days_target_met`; `log` → `first` + `last` (both null if nothing recorded)
@@ -156,7 +168,13 @@ change to a fixture the way you'd treat a change to a public API.
     "status": "failed",
     "complete_days": 2, "counted_days": 3, "completion_pct": 0.6667,
     "days_reached": 3, "best_streak": 2,
-    "hardest_week": { "week_key": "2026-W01", "complete_days": 2, "counted_days": 3 },
+    "hardest_week": { "week_key": "2026-W01", "week_start": "2025-12-29", "week_end": "2026-01-04",
+                      "complete_days": 2, "counted_days": 3,
+                      "first_date_in_period": "2026-01-01", "last_date_in_period": "2026-01-03" },
+    "day_states": { "2026-01-01": "complete", "2026-01-02": "complete", "2026-01-03": "missed" },
+    "best_streak_run": { "first_date": "2026-01-01", "last_date": "2026-01-02", "rest_dates": [] },
+    "season": { "complete": 2, "partial": 0, "missed": 1, "rest": 0 },
+    "failure": { "date": "2026-01-03", "state": "missed" },
     "commitment_totals": { "c-gym": { "kind": "binary", "days_done": 2 } }
   }
   ```

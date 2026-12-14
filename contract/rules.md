@@ -377,7 +377,6 @@ screen, so it is blocked at creation rather than rendered.
 ---
 
 ## R19 — Recap statistics
-
 Computed once an arc has ended (`completed` or `failed`). All statistics are
 over the **recap period**: `start_date` through `end_date` for a completed arc,
 or `start_date` through `failed_on_date` for a failed one. Days after a failure
@@ -389,13 +388,33 @@ days with no required commitment scheduled). The headline and the completion
 percentage must always agree — they are two views of one ratio, never two
 definitions.
 
-**Best streak.** R11's `bestStreak`, restricted to the recap period.
+**Day states.** Every date in the recap period with its R5 state, in date
+order. These are the states the resolution already produced; the recap does not
+resolve anything again.
+
+**Best streak.** R11's `bestStreak`, restricted to the recap period. The recap
+also carries the run itself: its first date, its last date, and the rest days
+inside it. If several runs share the longest length, the run is the earliest
+one. If `bestStreak` is 0, there is no run.
 
 **Hardest week.** The ISO week (same week keys as R6) with the lowest ratio of
 complete days to counted days, among weeks with **at least 3 counted days** in
 the recap period. Weeks with fewer are excluded — a two-day edge week where one
 day was missed would otherwise dominate. Ties go to the earliest week. If no
 week qualifies, there is no hardest week.
+
+Besides the week's Monday, it carries the first and last dates of that week
+that fall inside the recap period. A week that starts before the arc, or ends
+after the recap period, is described only by its days inside it.
+
+**Season breakdown.** Over R8's counted set in the recap period: the number of
+`complete`, `partial` and `missed` days. These three always add up to
+`countedDays`. Separately, the number of `rest` days in the recap period. Days
+with no required commitment scheduled are in neither count.
+
+**Failure.** For a failed arc: `failed_on_date` and its state, which is
+`missed` or `partial` (R9 fails a strict arc on either). A completed arc has no
+failure.
 
 **Per-commitment totals**, over days in the recap period where the commitment
 was scheduled and active:
@@ -408,6 +427,7 @@ was scheduled and active:
 
 Soft-deleted entries never count. Commitments removed mid-arc are included,
 over the days they were active.
+
 
 ---
 

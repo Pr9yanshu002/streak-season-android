@@ -30,6 +30,9 @@ class FixtureExpectKeysTest {
     private val allowedRecapKeys = allowedKeys(RecapExpectDto.serializer())
     private val allowedHardestWeekKeys = allowedKeys(HardestWeekExpectDto.serializer())
     private val allowedCommitmentTotalKeys = allowedKeys(CommitmentTotalExpectDto.serializer())
+    private val allowedStreakRunKeys = allowedKeys(StreakRunExpectDto.serializer())
+    private val allowedSeasonKeys = allowedKeys(SeasonExpectDto.serializer())
+    private val allowedFailureKeys = allowedKeys(FailureExpectDto.serializer())
 
     @TestFactory
     fun `every expect key is one the harness recognises`(): List<DynamicTest> {
@@ -55,6 +58,15 @@ class FixtureExpectKeysTest {
 
                 (recap["hardest_week"] as? JsonObject)?.let {
                     assertNoUnknownKeys(file.name, "expect.recap.hardest_week", it, allowedHardestWeekKeys)
+                }
+                (recap["best_streak_run"] as? JsonObject)?.let {
+                    assertNoUnknownKeys(file.name, "expect.recap.best_streak_run", it, allowedStreakRunKeys)
+                }
+                (recap["season"] as? JsonObject)?.let {
+                    assertNoUnknownKeys(file.name, "expect.recap.season", it, allowedSeasonKeys)
+                }
+                (recap["failure"] as? JsonObject)?.let {
+                    assertNoUnknownKeys(file.name, "expect.recap.failure", it, allowedFailureKeys)
                 }
                 (recap["commitment_totals"] as? JsonObject)?.forEach { (id, total) ->
                     (total as? JsonObject)?.let {
